@@ -6,11 +6,11 @@ Follow these exact steps in order to publish NITH Commons live on the internet f
 
 ## Part 1: Push Your Code to GitHub
 
-1. Create a new **empty** repository on [github.com/new](https://github.com/new) named `nith-commons` (do **not** initialize with README — we already created one).
+1. Create a new **empty** repository on [github.com/new](https://github.com/new) named `commons` (do **not** initialize with README — we already created one).
 2. Run these commands inside `d:\Development\Project\NithCommons`:
    ```bash
    git branch -M main
-   git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/nith-commons.git
+   git remote add origin https://github.com/<YOUR_GITHUB_USERNAME>/commons.git
    git push -u origin main
    ```
 3. Verify that `.env` files are **NOT** on GitHub (`.gitignore` already excludes them).
@@ -32,7 +32,7 @@ Follow these exact steps in order to publish NITH Commons live on the internet f
 ## Part 3: Deploy the Backend (Render — Supports Socket.IO!)
 
 1. Go to [render.com](https://render.com) → **New + → Web Service** (or **Blueprint** to auto-read our `render.yaml`!).
-2. Connect your GitHub repo `nith-commons`.
+2. Connect your GitHub repo `commons`.
 3. Configure:
    - **Root Directory**: `server`
    - **Build Command**: `npm install`
@@ -57,7 +57,7 @@ Follow these exact steps in order to publish NITH Commons live on the internet f
 
 ## Part 4: Deploy the Frontend (Vercel)
 
-1. Go to [vercel.com](https://vercel.com) → **Add New → Project** → import `nith-commons`.
+1. Go to [vercel.com](https://vercel.com) → **Add New → Project** → import `commons`.
 2. **Important settings**:
    - **Framework Preset**: Vite
    - **Root Directory**: `client` *(click Edit and pick `client`!)*

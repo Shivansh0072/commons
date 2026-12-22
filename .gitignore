@@ -16,6 +16,7 @@ client/.env.production
 client/dist/
 server/dist/
 dist/
+*.tsbuildinfo
 
 # Logs
 *.log

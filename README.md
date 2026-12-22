@@ -1,90 +1,181 @@
+<div align="center">
+
 # NITH Commons
 
-> **A Private, Pseudonymous Social Network for Verified NIT Hamirpur Students**
+**A Private, Pseudonymous Social Network for Verified NIT Hamirpur Students**
 
-NITH Commons separates **campus eligibility verification** (`@nith.ac.in` email OTP) from **public social identity** (unique pseudonymous username). Verified students can hold anonymous discussions, discover peers across branches, organize friends with private labels, and chat in real time.
+Verify once with `@nith.ac.in`. Connect by username. Speak freely. Chat in real time.
 
-> **Disclaimer:** Independent student-built project. Not affiliated with or endorsed by NIT Hamirpur. Do not commit real student data or credentials.
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-010101?logo=socket.io&logoColor=white)](https://socket.io/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Deployed on Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
+[![Backend on Render](https://img.shields.io/badge/Backend-Render-46E3B7?logo=render&logoColor=black)](https://render.com/)
+
+[Features](#-key-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API Overview](#-api-overview) • [Deployment](#-deployment) • [Learning Guide](./docs/LEARNING_GUIDE.md)
+
+</div>
 
 ---
 
-## Architecture (Built for 100–200 Concurrent Users)
+## Overview
 
-```text
-  [ React + Vite + TS Frontend ]  ──── Vercel (Global Static CDN)
-           │          │
-    REST (Axios)   Socket.IO (WebSocket)
-           │          │
-  [ Node.js + Express + Socket.IO ] ── Render (Persistent Web Service)
-                 │
-         Mongoose Connection Pool
-         (min 5 / max 20 + Indexes)
-                 │
-          [ MongoDB Atlas ]
+**NITH Commons** combines three campus experiences into one private web platform accessible exclusively to verified NIT Hamirpur students:
+
+1. **Campus Community & Anonymous Discussions** — Reddit-inspired feeds, categories, voting, and nested comments with optional anonymity (`Anonymous NITHian`).
+2. **Student Discovery & Friendship Management** — Username/interest-based discovery, friend requests, and **private contact labels** (*Bestie*, *Close Friends*, custom categories visible only to you).
+3. **Real-Time 1-to-1 Messaging** — Instant Socket.IO chat with typing indicators, online presence, delivery/read receipts, and unread badges.
+
+> **Core Privacy Principle:** Institutional email verification strictly gates *who can join*, while other students only interact with the *pseudonymous identity* you choose to display. Real names, roll numbers, and emails are never publicly exposed or searchable.
+
+> **Disclaimer:** Independent student-built project. Not affiliated with, endorsed by, or an official service of NIT Hamirpur. Never commit real student data or production credentials to this repository.
+
+---
+
+## Key Features
+
+### Identity & Security
+- **Strict Institutional Email Gate**: Exact domain validation (`@nith.ac.in`), rejecting spoofed addresses such as `fake.nith.ac.in@gmail.com` or `user@nith.ac.in.evil.com`.
+- **Strong Authentication**: `Argon2id` password hashing, 6-digit OTP email verification, password reset flow, login lockout after repeated failures, `HttpOnly` cookie sessions with `Bearer` token fallback.
+- **Privacy Firewall**: Dedicated serializers ([privacy.js](./server/src/utils/privacy.js)) strip `email`, `passwordHash`, and anonymous `authorId` from every public API response.
+- **Abuse Protection**: `Helmet` security headers, custom NoSQL injection sanitizer, `Zod` input validation, and campus-NAT-friendly rate limiting.
+
+### Social & Community Experience
+- **Multi-Mode Feeds**: *Latest*, *Trending*, *Popular*, and *Friends* feeds with sorting and 12 default campus communities.
+- **Anonymous Posting & Comments**: Toggle anonymity per post or reply while maintaining internal accountability for moderation and ownership.
+- **Vote Integrity**: Unique composite database index guarantees one vote per user per post/comment.
+- **Nested Discussions**: Threaded replies (up to depth 4), save/bookmark posts, shareable internal links.
+
+### Connections & Real-Time Chat
+- **Smart Discovery**: Search exclusively by public username, display name, or interests; receive interest-based friend suggestions.
+- **Private Friend Labels**: Organize friends into *Bestie*, *Close Friends*, *Friends*, *Acquaintances*, or custom labels invisible to the other person.
+- **Socket.IO Messaging**: Authenticated WebSockets, server-verified room membership, persist-before-emit delivery, multi-tab online presence, typing indicators, read receipts, and REST fallback.
+- **Live Notifications**: Instant alerts for friend requests, acceptances, replies, comments, and moderation warnings.
+
+### Safety, Moderation & Administration
+- **User Safety Controls**: Instant blocking (cancels friendships/requests and hides visibility) and reporting for posts, comments, users, and messages.
+- **Moderation Queue**: Role-protected dashboard for reviewing reports, removing violating content, issuing warnings, and suspending accounts with a full **audit log**.
+- **Admin Panel**: Platform metrics, user role management, and dynamic community creation.
+
+### Modern Responsive UI
+- Dark-first design with light mode toggle, subtle glassmorphism, crisp `DM Sans` typography, skeleton loaders, toast notifications, 3-column desktop layout, mobile drawer, and bottom navigation bar.
+
+---
+
+## Architecture
+
+Designed cleanly to handle **100–200 concurrent campus users** without bottlenecks:
+
+```mermaid
+flowchart LR
+    U["Verified Students<br/>(Desktop & Mobile)"] --> V["Vercel CDN<br/>React + Vite + TypeScript"]
+    V -- "REST API (Axios + HttpOnly Cookie)" --> R["Render Web Service<br/>Node.js + Express 4"]
+    V -- "WebSocket (Socket.IO)" --> R
+    R -- "Mongoose Pool<br/>(min 5 / max 20 + Indexes)" --> M[("MongoDB Atlas<br/>Managed Database")]
+    R -- "OTP Emails (SMTP)" --> E["Email Provider<br/>(Console Fallback in Dev)"]
 ```
 
-### Why split Vercel (Frontend) + Render (Backend)?
-Vercel excels at hosting fast static React frontends on a CDN, **but serverless functions cannot keep persistent WebSocket (Socket.IO) connections open**. Hosting the Express + Socket.IO server on Render (or Railway/Fly.io) while serving the React app on Vercel delivers fast page loads AND reliable real-time chat.
+> **Why separate Vercel (Frontend) and Render (Backend)?**  
+> Vercel serves static React bundles globally with ultra-low latency, **but serverless functions cannot hold persistent WebSocket connections**. Hosting Express + Socket.IO on Render gives reliable real-time chat, while Vercel keeps the UI blazing fast.
 
----
-
-## Key Features Implemented (MVP)
-
-- **Verified Institutional Auth**: Strict `@nith.ac.in` domain validation (rejects spoofs like `fake.nith.ac.in@gmail.com`), Argon2id password hashing, 6-digit OTP email verification, password reset, login lockout, HttpOnly cookie sessions + Bearer fallback.
-- **Privacy Firewall**: Serializers strictly strip `email`, `passwordHash`, and anonymous `authorId` from public APIs. Real names & roll numbers are never stored or searchable.
-- **Anonymous Campus Feed**: Latest / Trending / Popular / Friends feeds, 12 seeded categories, anonymous posting toggle (`Anonymous NITHian` publicly, tracked internally for moderation), upvote/downvote with unique DB vote records, save/bookmark posts, nested replies (up to depth 4) with anonymous comment toggle.
-- **Student Discovery & Friends**: Search by username/display name/interests, smart friend suggestions, friend requests (accept/reject/cancel/block), **private friend categories** (`Bestie`, `Close Friends`, `Friends`, `Acquaintances`, + custom labels visible *only* to you).
-- **Real-Time Messaging (Socket.IO)**: Instant 1-to-1 chat, online/offline presence (multi-tab safe), typing indicators, delivery & read receipts (respecting privacy settings), unread badges, and REST fallback.
-- **Notifications**: Real-time alerts for friend requests, accepted requests, replies, comments, and moderator warnings.
-- **Safety, Moderation & Admin**: Report modal for posts/comments/users, instant user blocking, Moderator report queue with logged actions (remove post, warn, 7-day suspend), and Admin panel (metrics, roles, create communities).
-- **Modern UI**: Dark-first theme with light mode toggle, responsive 3-column desktop shell, mobile drawer + bottom navigation bar.
+### Scalability & Reliability Highlights (100–200 Concurrent Users)
+- **MongoDB Connection Pooling**: 5–20 warm connections reused across concurrent requests.
+- **Targeted Indexing**: Compound indexes on feeds, comments, messages, votes, friend requests, and notifications.
+- **Bounded Pagination**: Every list endpoint enforces pagination caps (max 50 records).
+- **Single-Query Aggregations**: Unread message badges computed in one aggregation query.
+- **Campus Wi-Fi Friendly Rate Limits**: Tuned so dozens of hostel students sharing a single NAT IP aren't falsely throttled.
+- **Future Scaling Path**: Add `@socket.io/redis-adapter` + Redis presence when scaling beyond ~1,000+ concurrent users across multiple server instances.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
+| Layer | Stack |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Axios, Socket.IO Client, Lucide Icons |
-| Backend | Node.js 22+, Express 4, Socket.IO 4, Mongoose 8, Argon2id, Zod, Helmet, express-rate-limit, Nodemailer |
-| Database | MongoDB (Local or MongoDB Atlas) |
-| Hosting | Vercel (Frontend), Render (Backend), MongoDB Atlas (Database) |
+| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, React Router v7, TanStack Query, Axios, Socket.IO Client, Lucide Icons, date-fns |
+| **Backend** | Node.js 20+, Express 4, Socket.IO 4, Mongoose 8, Argon2id, Zod, Helmet, express-rate-limit, Nodemailer |
+| **Database** | MongoDB (Local or MongoDB Atlas) |
+| **Testing** | Node.js built-in Test Runner (`node --test`) |
+| **Hosting** | Vercel (Frontend), Render (Backend), MongoDB Atlas (Database) |
 
 ---
 
-## Local Setup (Step-by-Step)
+## Repository Structure
 
-### 1. Prerequisites
-- [Node.js](https://nodejs.org/) v20+ installed (`node -v`)
-- MongoDB running locally **or** a free [MongoDB Atlas](https://www.mongodb.com/atlas) connection string
+```text
+commons/
+├── client/                  # React + TypeScript + Vite frontend (Vercel)
+│   ├── src/
+│   │   ├── components/      # Layout, UI primitives, posts, moderation modals
+│   │   ├── context/         # Auth, Socket.IO, Theme, Toast providers
+│   │   ├── pages/           # 19 full-featured application pages
+│   │   ├── services/        # Axios API & Socket.IO client wrappers
+│   │   ├── types/           # Shared TypeScript interfaces
+│   │   └── utils/           # Constants & helpers
+│   └── vercel.json          # SPA rewrite & security headers
+├── server/                  # Express + Socket.IO + Mongoose backend (Render)
+│   ├── src/
+│   │   ├── config/          # Env validation (Zod) & pooled DB connection
+│   │   ├── controllers/     # Business logic per feature domain
+│   │   ├── middleware/      # Auth, RBAC, rate limits, sanitizer, error handler
+│   │   ├── models/          # 13 Mongoose schemas with compound indexes
+│   │   ├── routes/          # Versioned REST API (/api/v1)
+│   │   ├── sockets/         # Authenticated Socket.IO event handlers
+│   │   ├── utils/           # JWT, email OTP, privacy firewall, seed script
+│   │   └── validators/      # Zod request schemas
+│   └── tests/               # Unit tests (domain check, JWT, privacy, pairs)
+├── docs/
+│   ├── LEARNING_GUIDE.md        # Beginner-friendly deep dive (why & how)
+│   └── DEPLOYMENT_AND_GITHUB.md # Step-by-step Atlas + Render + Vercel guide
+├── render.yaml              # Render Blueprint configuration
+└── package.json             # Convenient root scripts
+```
 
-### 2. Install Dependencies
+---
+
+## Quick Start
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/Shivansh0072/commons.git
+cd commons
+```
+
+### 2. Install dependencies
 ```bash
 npm run install:all
 ```
 
-### 3. Configure Environment Variables
+### 3. Configure environment variables
 ```bash
 # Windows PowerShell
 copy server\.env.example server\.env
 copy client\.env.example client\.env
-```
-Update `MONGODB_URI` in `server/.env` if using MongoDB Atlas.  
-*(Optional: Leave `SMTP_*` blank locally — 6-digit OTP codes print directly to the server terminal and preview box in dev mode!)*
 
-### 4. Seed Sample Data (Optional, Recommended)
+# macOS / Linux
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
+Set `MONGODB_URI` in `server/.env` (local MongoDB or MongoDB Atlas).  
+> **Tip:** Leave `SMTP_*` empty while developing locally — 6-digit OTP codes print to the backend terminal and appear in a dev preview banner on the verify screen.
+
+### 4. Seed default communities & demo accounts (optional)
 ```bash
 npm run seed
 ```
-Demo accounts created (password for all: `Commons123!`):
-- Student: `quantumfox` (`quantumfox@nith.ac.in`)
-- Student: `mountain_dev` (`mountaindev@nith.ac.in`)
-- Student: `pixelwanderer` (`pixelwanderer@nith.ac.in`)
-- Moderator: `hill_guardian` (`mod.demo@nith.ac.in`)
-- Admin: `commons_admin` (`admin.demo@nith.ac.in`)
+| Role | Username | Email | Password |
+|---|---|---|---|
+| Student | `@quantumfox` | `quantumfox@nith.ac.in` | `Commons123!` |
+| Student | `@mountain_dev` | `mountaindev@nith.ac.in` | `Commons123!` |
+| Student | `@pixelwanderer` | `pixelwanderer@nith.ac.in` | `Commons123!` |
+| Moderator | `@hill_guardian` | `mod.demo@nith.ac.in` | `Commons123!` |
+| Admin | `@commons_admin` | `admin.demo@nith.ac.in` | `Commons123!` |
 
-### 5. Run Both Servers
-Open two terminals:
+### 5. Run the development servers
 ```bash
 # Terminal 1 — Backend API & Socket.IO (http://localhost:5000)
 npm run dev:server
@@ -93,7 +184,7 @@ npm run dev:server
 npm run dev:client
 ```
 
-### 6. Run Tests & Production Build
+### 6. Run tests & production build
 ```bash
 npm run test:server
 npm run build:client
@@ -101,18 +192,68 @@ npm run build:client
 
 ---
 
-## Guides for Beginners
+## API Overview
 
-- **[docs/LEARNING_GUIDE.md](./docs/LEARNING_GUIDE.md)** — Understand *why* and *how* every piece of the full-stack architecture works.
-- **[docs/DEPLOYMENT_AND_GITHUB.md](./docs/DEPLOYMENT_AND_GITHUB.md)** — Push to GitHub and deploy to MongoDB Atlas, Render, and Vercel.
+Base URL: `/api/v1` (Health check: `GET /api/health`)
+
+| Group | Key Endpoints |
+|---|---|
+| **Auth** | `POST /auth/register` • `POST /auth/verify-email` • `POST /auth/login` • `POST /auth/logout` • `POST /auth/forgot-password` • `POST /auth/reset-password` • `GET /auth/me` |
+| **Users** | `GET /users/check-username` • `GET /users/search` • `GET /users/suggestions` • `GET /users/:username` • `PATCH /users/me` • `PATCH /users/me/privacy` • `POST/DELETE /users/:id/block` |
+| **Communities** | `GET /communities` • `GET /communities/:slug` • `POST /communities` *(admin)* |
+| **Posts & Votes** | `GET /posts` • `GET /posts/trending` • `POST /posts` • `GET/PATCH/DELETE /posts/:id` • `POST /posts/:id/vote` • `POST /posts/:id/save` |
+| **Comments** | `GET/POST /posts/:id/comments` • `PATCH/DELETE /comments/:id` • `POST /comments/:id/vote` |
+| **Friends** | `GET /friends` • `DELETE /friends/:id` • `PATCH /friends/:id/label` • `POST /friends/requests` • `GET /friends/requests/incoming` • `POST /friends/requests/:id/accept\|reject` |
+| **Messaging** | `GET/POST /conversations` • `GET/POST /conversations/:id/messages` • `DELETE /conversations/:id` • `DELETE /messages/:id` |
+| **Notifications** | `GET /notifications` • `PATCH /notifications/read-all` • `PATCH /notifications/:id/read` • `DELETE /notifications/:id` |
+| **Moderation** | `POST /reports` • `GET /moderation/reports` • `PATCH /moderation/reports/:id` • `POST /moderation/posts/:id/remove` • `POST /moderation/users/:id/warn\|suspend` • `GET /moderation/logs` |
+| **Admin** | `GET /admin/overview` • `GET /admin/users` • `PATCH /admin/users/:id/role` |
 
 ---
 
-## Security & Scaling Checklist (100–200 Concurrent Users)
+## Deployment
 
-- **Connection Pooling**: Mongoose keeps 5–20 warm connections (`MONGO_MAX_POOL_SIZE=20`).
-- **Database Indexes**: Compound indexes on feeds, comments, messages, votes, friend requests, and notifications.
-- **Pagination Everywhere**: Every list endpoint caps responses (`max 50 items`).
-- **Campus NAT-Friendly Rate Limiting**: Tuned so dozens of students sharing college Wi-Fi aren't accidentally blocked.
-- **NoSQL Injection & XSS Protection**: Custom key sanitizer, Zod schema validation, Helmet headers, HttpOnly cookies.
-- **Future Scaling Path**: When growing past ~1,000+ concurrent users across multiple server instances, add `@socket.io/redis-adapter` + Redis for shared presence.
+Full step-by-step instructions are in [docs/DEPLOYMENT_AND_GITHUB.md](./docs/DEPLOYMENT_AND_GITHUB.md):
+
+1. **Database**: Create a cluster on [MongoDB Atlas](https://www.mongodb.com/atlas) and copy your `MONGODB_URI`.
+2. **Backend**: Deploy `server/` to [Render](https://render.com) (using the included [render.yaml](./render.yaml) blueprint) with persistent WebSocket support.
+3. **Frontend**: Deploy `client/` to [Vercel](https://vercel.com) with `VITE_API_URL` and `VITE_SOCKET_URL` pointing to your Render service.
+
+---
+
+## Screenshots
+
+> *Add screenshots of your live Landing Page, Home Feed, Friends Labels, and Real-Time Chat here after running locally or deploying!*
+
+---
+
+## Roadmap
+
+- [ ] Image attachments with cloud object storage & moderation scanning
+- [ ] Group chats & topic chat rooms
+- [ ] Anonymous campus polls
+- [ ] Campus events calendar
+- [ ] Progressive Web App (PWA) install support
+- [ ] Redis Socket.IO adapter for multi-instance horizontal scaling
+
+---
+
+## Contributing & Branch Workflow
+
+- `main` — stable production code
+- `develop` — integration branch
+- `feature/<name>` — new features (e.g., `feature/polls`, `feature/group-chat`)
+
+Contributions are welcome! Never commit `.env` files, API keys, or real student data.
+
+---
+
+## Learning Resources
+
+New to full-stack development? Start with [docs/LEARNING_GUIDE.md](./docs/LEARNING_GUIDE.md) — it explains **why** each design choice was made and traces requests end-to-end from React through Express, Socket.IO, and MongoDB.
+
+---
+
+<div align="center">
+Built by students, for students • <strong>NITH Commons</strong>
+</div>
