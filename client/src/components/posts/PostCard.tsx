@@ -193,24 +193,24 @@ export function PostCard({
         {/* Action Bar */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
           <div className="flex items-center gap-1.5">
-            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-white/[0.05] p-0.5">
+            <div className="inline-flex items-center rounded-full bg-slate-100/90 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/[0.08] p-0.5">
               <button
                 onClick={() => handleVote(1)}
-                className={`p-1.5 rounded-xl active:scale-90 transition-all ${
+                className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === 1
-                    ? 'bg-brand-500/20 text-brand-400 shadow-[0_0_12px_rgba(124,92,252,0.35)]'
-                    : 'text-slate-500 hover:text-brand-400'
+                    ? 'bg-gradient-to-br from-[#2563EB] to-[#10B981] text-white shadow-[0_4px_12px_rgba(14,165,233,0.45)]'
+                    : 'text-slate-500 hover:text-sky-500'
                 }`}
                 aria-label="Upvote post"
               >
                 <ArrowBigUp className={`w-5 h-5 ${post.userVote === 1 ? 'fill-current' : ''}`} />
               </button>
               <span
-                className={`text-xs font-bold px-1 min-w-[24px] text-center ${
+                className={`text-xs font-bold px-1.5 min-w-[26px] text-center ${
                   post.userVote === 1
-                    ? 'text-brand-500'
+                    ? 'text-sky-500 dark:text-sky-300'
                     : post.userVote === -1
-                      ? 'text-rose-500'
+                      ? 'text-[#FF375F]'
                       : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -218,10 +218,10 @@ export function PostCard({
               </span>
               <button
                 onClick={() => handleVote(-1)}
-                className={`p-1.5 rounded-lg transition-colors ${
+                className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === -1
-                    ? 'bg-rose-500/20 text-rose-500'
-                    : 'text-slate-500 hover:text-rose-500'
+                    ? 'bg-[#FF375F] text-white shadow-[0_4px_12px_rgba(255,55,95,0.4)]'
+                    : 'text-slate-500 hover:text-[#FF375F]'
                 }`}
                 aria-label="Downvote post"
               >

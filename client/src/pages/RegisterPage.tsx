@@ -45,7 +45,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F6F7FC] dark:bg-[#06080F] dark:aurora-bg">
+    <div className="min-h-screen flex items-center justify-center p-4 ios-ambient-bg">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center justify-center mb-2">

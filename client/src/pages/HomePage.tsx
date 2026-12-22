@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Flame, Ghost, Plus, TrendingUp, Users } from 'lucide-react';
 import { api, extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -187,35 +188,45 @@ export function HomePage() {
           </span>
         </button>
 
-        {/* Feed Tabs & Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {/* Feed Tabs (iOS Sliding Segmented Control) & Sort */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full glass overflow-x-auto max-w-full">
             {[
               { key: 'latest', label: 'Latest' },
               { key: 'trending', label: 'Trending', icon: Flame },
               { key: 'popular', label: 'Popular' },
               { key: 'friends', label: 'Friends' },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setFeed(tab.key as typeof feed)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 ${
-                  feed === tab.key
-                    ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20'
-                    : 'bg-white dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08] hover:border-brand-500/40'
-                }`}
-              >
-                {tab.icon && <tab.icon className="w-3.5 h-3.5" />}
-                {tab.label}
-              </button>
-            ))}
+            ].map((tab) => {
+              const active = feed === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setFeed(tab.key as typeof feed)}
+                  className={`relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors shrink-0 ${
+                    active ? 'text-white' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="home-feed-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] shadow-[0_4px_14px_rgba(14,165,233,0.4)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {tab.icon && <tab.icon className="w-3.5 h-3.5" />}
+                    {tab.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {feed === 'latest' && (
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as typeof sort)}
-              className="rounded-xl bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] px-3 py-1.5 text-xs font-medium"
+              className="rounded-full glass px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500/40"
             >
               <option value="latest" className="bg-slate-900 text-white">Newest first</option>
               <option value="popular" className="bg-slate-900 text-white">Most upvoted</option>

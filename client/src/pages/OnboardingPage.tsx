@@ -85,7 +85,7 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 py-10 bg-slate-50 dark:bg-[#090b10]">
+    <div className="min-h-screen flex items-center justify-center p-4 py-10 ios-ambient-bg">
       <div className="w-full max-w-xl space-y-6">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-400 flex items-center justify-center mx-auto">
