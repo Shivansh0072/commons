@@ -107,8 +107,8 @@ export function AppLayout({
 
   return (
     <div className="min-h-screen flex flex-col ios-ambient-bg">
-      {/* Clean Frosted Header */}
-      <header className="sticky top-0 z-40 glass border-b border-[#E7E5DF]/80 dark:border-white/[0.07]">
+      {/* Distinct Frosted Gradient Navbar */}
+      <header className="sticky top-0 z-40 navbar-surface">
         <div className="max-w-[1360px] mx-auto h-15 py-2.5 px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button

@@ -25,8 +25,8 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen ios-ambient-bg overflow-x-hidden">
-      {/* Clean Minimal Floating Header */}
-      <header className="sticky top-0 z-30 glass border-b border-[#E7E5DF]/70 dark:border-white/[0.07]">
+      {/* Distinct Frosted Gradient Header */}
+      <header className="sticky top-0 z-30 navbar-surface">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" />
