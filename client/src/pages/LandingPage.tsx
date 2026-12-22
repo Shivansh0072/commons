@@ -5,7 +5,6 @@ import {
   Lock,
   MessageCircle,
   Moon,
-  Play,
   ShieldCheck,
   Sun,
   Users,
@@ -89,8 +88,8 @@ export function LandingPage() {
                 <Link to="/register" className="btn-primary px-6 py-3 text-sm">
                   Create account <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link to="/intro" className="btn-secondary px-5 py-3 text-sm">
-                  <Play className="w-3.5 h-3.5 fill-current" /> Watch intro
+                <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
+                  Sign in
                 </Link>
               </div>
             </FadeUp>

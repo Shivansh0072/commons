@@ -9,7 +9,6 @@ import { ExplorePage } from './pages/ExplorePage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { HomePage } from './pages/HomePage';
-import { IntroPromoPage } from './pages/IntroPromoPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MessagesPage } from './pages/MessagesPage';
@@ -28,7 +27,6 @@ export default function App() {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/intro" element={<IntroPromoPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
