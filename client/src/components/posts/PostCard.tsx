@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
+import { motion } from 'framer-motion';
 import {
   ArrowBigDown,
   ArrowBigUp,
@@ -90,7 +91,12 @@ export function PostCard({
 
   return (
     <>
-      <article className="card-hover p-5 space-y-3.5 animate-fade-in">
+      <motion.article
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="card-hover p-5 space-y-3.5"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -190,10 +196,10 @@ export function PostCard({
             <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-white/[0.05] p-0.5">
               <button
                 onClick={() => handleVote(1)}
-                className={`p-1.5 rounded-lg transition-colors ${
+                className={`p-1.5 rounded-xl active:scale-90 transition-all ${
                   post.userVote === 1
-                    ? 'bg-brand-500/20 text-brand-500'
-                    : 'text-slate-500 hover:text-brand-500'
+                    ? 'bg-brand-500/20 text-brand-400 shadow-[0_0_12px_rgba(124,92,252,0.35)]'
+                    : 'text-slate-500 hover:text-brand-400'
                 }`}
                 aria-label="Upvote post"
               >
@@ -253,7 +259,7 @@ export function PostCard({
             </button>
           </div>
         </div>
-      </article>
+      </motion.article>
 
       <ReportModal
         open={reportOpen}

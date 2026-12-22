@@ -25,6 +25,8 @@ export default defineConfig({
           vendor: ['react', 'react-dom', 'react-router-dom'],
           query: ['@tanstack/react-query', 'axios'],
           socket: ['socket.io-client'],
+          motion: ['framer-motion'],
+          three: ['three'],
         },
       },
     },

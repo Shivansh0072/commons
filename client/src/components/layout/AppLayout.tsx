@@ -75,7 +75,7 @@ export function AppLayout({
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col dark:aurora-bg">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 glass border-b border-slate-200/80 dark:border-white/[0.06]">
         <div className="max-w-[1400px] mx-auto h-16 px-4 flex items-center justify-between gap-4">
@@ -88,7 +88,7 @@ export function AppLayout({
               <Menu className="w-5 h-5" />
             </button>
             <Link to="/home" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white font-black shadow-lg shadow-brand-500/25">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C5CFC] via-[#6D4CFF] to-[#22D3EE] flex items-center justify-center text-white font-display font-bold shadow-[0_0_20px_rgba(124,92,252,0.45)] group-hover:scale-105 transition-transform">
                 N
               </div>
               <div className="hidden sm:block leading-tight">
