@@ -18,6 +18,9 @@ server/dist/
 dist/
 *.tsbuildinfo
 
+# Local promo video renders (keep off Git)
+promo/*.mp4
+
 # Logs
 *.log
 npm-debug.log*
