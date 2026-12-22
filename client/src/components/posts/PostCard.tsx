@@ -193,24 +193,24 @@ export function PostCard({
         {/* Action Bar */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
           <div className="flex items-center gap-1.5">
-            <div className="inline-flex items-center rounded-full bg-slate-100/90 dark:bg-white/[0.07] border border-slate-200/70 dark:border-white/[0.08] p-0.5">
+            <div className="inline-flex items-center rounded-full bg-[#F3F1EC] dark:bg-white/[0.06] border border-[#E7E5DF] dark:border-white/[0.08] p-0.5">
               <button
                 onClick={() => handleVote(1)}
                 className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === 1
-                    ? 'bg-gradient-to-br from-[#2563EB] to-[#10B981] text-white shadow-[0_4px_12px_rgba(14,165,233,0.45)]'
-                    : 'text-slate-500 hover:text-sky-500'
+                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                    : 'text-slate-500 hover:text-sky-600'
                 }`}
                 aria-label="Upvote post"
               >
-                <ArrowBigUp className={`w-5 h-5 ${post.userVote === 1 ? 'fill-current' : ''}`} />
+                <ArrowBigUp className={`w-4.5 h-4.5 ${post.userVote === 1 ? 'fill-current' : ''}`} />
               </button>
               <span
-                className={`text-xs font-bold px-1.5 min-w-[26px] text-center ${
+                className={`text-xs font-semibold px-1.5 min-w-[24px] text-center ${
                   post.userVote === 1
-                    ? 'text-sky-500 dark:text-sky-300'
+                    ? 'text-sky-600 dark:text-sky-400'
                     : post.userVote === -1
-                      ? 'text-[#FF375F]'
+                      ? 'text-amber-600 dark:text-amber-400'
                       : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -220,12 +220,12 @@ export function PostCard({
                 onClick={() => handleVote(-1)}
                 className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === -1
-                    ? 'bg-[#FF375F] text-white shadow-[0_4px_12px_rgba(255,55,95,0.4)]'
-                    : 'text-slate-500 hover:text-[#FF375F]'
+                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                    : 'text-slate-500 hover:text-amber-600'
                 }`}
                 aria-label="Downvote post"
               >
-                <ArrowBigDown className={`w-5 h-5 ${post.userVote === -1 ? 'fill-current' : ''}`} />
+                <ArrowBigDown className={`w-4.5 h-4.5 ${post.userVote === -1 ? 'fill-current' : ''}`} />
               </button>
             </div>
 

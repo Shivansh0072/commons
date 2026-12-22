@@ -29,8 +29,8 @@ import { BrandLogo } from '../ui/BrandLogo';
 interface NavItem {
   to: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: string | number }>;
+  tint: string;
   badge?: number;
 }
 
@@ -52,28 +52,28 @@ export function AppLayout({
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Authentic iOS Settings-style vibrant rounded-square icon colors
+  // Subtle, semi-transparent tinted glass icons (balanced cool + warm palette — real, never loud)
   const navItems: NavItem[] = [
-    { to: '/home', label: 'Home', icon: Home, iconBg: 'bg-gradient-to-br from-[#0A84FF] to-[#38BDF8]' },
-    { to: '/explore', label: 'Explore', icon: Compass, iconBg: 'bg-gradient-to-br from-[#0EA5E9] to-[#10B981]' },
-    { to: '/communities', label: 'Communities', icon: Hash, iconBg: 'bg-gradient-to-br from-[#5E5CE6] to-[#BF5AF2]' },
-    { to: '/friends', label: 'Friends', icon: Users, iconBg: 'bg-gradient-to-br from-[#34C759] to-[#14B8A6]' },
-    { to: '/messages', label: 'Messages', icon: MessageCircle, iconBg: 'bg-gradient-to-br from-[#2563EB] to-[#0EA5E9]' },
+    { to: '/home', label: 'Home', icon: Home, tint: 'bg-sky-500/[0.11] text-sky-600 dark:text-sky-400' },
+    { to: '/explore', label: 'Explore', icon: Compass, tint: 'bg-teal-500/[0.11] text-teal-600 dark:text-teal-400' },
+    { to: '/communities', label: 'Communities', icon: Hash, tint: 'bg-slate-500/[0.11] text-slate-600 dark:text-slate-300' },
+    { to: '/friends', label: 'Friends', icon: Users, tint: 'bg-emerald-500/[0.11] text-emerald-600 dark:text-emerald-400' },
+    { to: '/messages', label: 'Messages', icon: MessageCircle, tint: 'bg-blue-500/[0.11] text-blue-600 dark:text-blue-400' },
     {
       to: '/notifications',
       label: 'Notifications',
       icon: Bell,
-      iconBg: 'bg-gradient-to-br from-[#FF375F] to-[#FF6482]',
+      tint: 'bg-amber-500/[0.13] text-amber-600 dark:text-amber-400',
       badge: unreadNotifications,
     },
-    { to: '/saved', label: 'Saved', icon: Bookmark, iconBg: 'bg-gradient-to-br from-[#FF9F0A] to-[#FFD60A]' },
+    { to: '/saved', label: 'Saved', icon: Bookmark, tint: 'bg-orange-500/[0.11] text-orange-600 dark:text-orange-400' },
     {
       to: user?.username ? `/profile/${user.username}` : '/settings',
       label: 'My Profile',
       icon: UserIcon,
-      iconBg: 'bg-gradient-to-br from-[#30B0C7] to-[#2563EB]',
+      tint: 'bg-cyan-500/[0.11] text-cyan-700 dark:text-cyan-400',
     },
-    { to: '/settings', label: 'Settings', icon: Settings, iconBg: 'bg-gradient-to-br from-slate-500 to-slate-700' },
+    { to: '/settings', label: 'Settings', icon: Settings, tint: 'bg-stone-500/[0.11] text-stone-600 dark:text-stone-400' },
   ];
 
   if (user?.role === 'moderator' || user?.role === 'admin') {
@@ -81,7 +81,7 @@ export function AppLayout({
       to: '/moderation',
       label: 'Moderation',
       icon: ShieldAlert,
-      iconBg: 'bg-gradient-to-br from-[#FF9F0A] to-[#FF375F]',
+      tint: 'bg-rose-500/[0.11] text-rose-600 dark:text-rose-400',
     });
   }
   if (user?.role === 'admin') {
@@ -89,7 +89,7 @@ export function AppLayout({
       to: '/admin',
       label: 'Admin Panel',
       icon: ShieldCheck,
-      iconBg: 'bg-gradient-to-br from-[#10B981] to-[#0284C7]',
+      tint: 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-400',
     });
   }
 
@@ -107,39 +107,34 @@ export function AppLayout({
 
   return (
     <div className="min-h-screen flex flex-col ios-ambient-bg">
-      {/* Frosted iOS Top Bar */}
-      <header className="sticky top-0 z-40 glass border-b border-white/60 dark:border-white/[0.08]">
-        <div className="max-w-[1400px] mx-auto h-16 px-4 flex items-center justify-between gap-4">
+      {/* Clean Frosted Header */}
+      <header className="sticky top-0 z-40 glass border-b border-[#E7E5DF]/80 dark:border-white/[0.07]">
+        <div className="max-w-[1360px] mx-auto h-15 py-2.5 px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-full bg-white/60 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/10 transition-colors"
+              className="lg:hidden p-2 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/[0.08] transition-colors"
               aria-label="Open navigation menu"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
             </button>
             <Link to="/home" className="flex items-center gap-2.5 group">
-              <BrandLogo size="md" className="group-hover:scale-105 transition-transform" />
-              <div className="hidden sm:block leading-tight">
-                <p className="font-display font-bold tracking-tight text-[15px] group-hover:text-sky-500 transition-colors">
-                  NITH Commons
-                </p>
-                <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                  ● Verified Campus
-                </p>
-              </div>
+              <BrandLogo size="sm" />
+              <span className="hidden sm:inline font-display font-semibold tracking-tight text-[15px]">
+                NITH Commons
+              </span>
             </Link>
           </div>
 
           <form onSubmit={handleSearch} className="flex-1 max-w-md hidden sm:block">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" strokeWidth={1.8} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search usernames, interests, or posts..."
-                className="input-field pl-10 py-2 rounded-full text-xs"
+                placeholder="Search usernames, interests, posts..."
+                className="input-field pl-10 py-2 rounded-full text-xs bg-[#F1EFEA]/80 dark:bg-white/[0.05] border-transparent focus:bg-white dark:focus:bg-[#13161D]"
               />
             </div>
           </form>
@@ -147,29 +142,32 @@ export function AppLayout({
           <div className="flex items-center gap-2">
             <button
               onClick={() => (onOpenCreatePost ? onOpenCreatePost() : navigate('/create-post'))}
-              className="btn-primary py-2 px-4 text-xs"
+              className="btn-primary py-1.5 px-3.5 text-xs"
             >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">New Post</span>
+              <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+              <span className="hidden sm:inline">Post</span>
             </button>
 
             <button
               onClick={toggleTheme}
-              className="p-2.5 rounded-full bg-white/70 dark:bg-white/[0.07] hover:bg-white dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-slate-600 dark:text-slate-200 transition-all active:scale-95"
+              className="p-2 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300 transition-colors"
               aria-label="Toggle theme"
-              title="Switch light/dark theme"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-sky-600" />}
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300/90" strokeWidth={1.8} />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-600" strokeWidth={1.8} />
+              )}
             </button>
 
             <Link
               to="/notifications"
-              className="relative p-2.5 rounded-full bg-white/70 dark:bg-white/[0.07] hover:bg-white dark:hover:bg-white/15 border border-slate-200/70 dark:border-white/10 text-slate-600 dark:text-slate-200 transition-all active:scale-95"
+              className="relative p-2 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300 transition-colors"
               aria-label="Notifications"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4 h-4" strokeWidth={1.8} />
               {unreadNotifications > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#FF375F] text-white text-[10px] font-bold flex items-center justify-center shadow-md">
+                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
                   {unreadNotifications > 9 ? '9+' : unreadNotifications}
                 </span>
               )}
@@ -177,7 +175,7 @@ export function AppLayout({
 
             <Link
               to={user?.username ? `/profile/${user.username}` : '/settings'}
-              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-white/60 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/10 transition-all"
+              className="flex items-center gap-2 pl-1 pr-2 py-0.5 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
             >
               <Avatar
                 name={user?.displayName || user?.username || 'N'}
@@ -185,7 +183,7 @@ export function AppLayout({
                 size="sm"
                 isOnline={connected}
               />
-              <span className="hidden md:inline text-xs font-semibold font-mono max-w-[100px] truncate">
+              <span className="hidden md:inline text-xs font-medium text-slate-700 dark:text-slate-200 max-w-[100px] truncate">
                 @{user?.username}
               </span>
             </Link>
@@ -196,12 +194,12 @@ export function AppLayout({
       {/* Mobile Glass Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative w-72 max-w-[82vw] h-full glass border-r border-white/60 dark:border-white/10 p-4 flex flex-col">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="relative w-72 max-w-[82vw] h-full glass border-r border-[#E7E5DF] dark:border-white/10 p-4 flex flex-col">
             <div className="flex items-center justify-between mb-6 px-1">
               <div className="flex items-center gap-2.5">
                 <BrandLogo size="sm" />
-                <span className="font-display font-bold text-base">NITH Commons</span>
+                <span className="font-display font-semibold text-base">NITH Commons</span>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
@@ -210,26 +208,26 @@ export function AppLayout({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1.5 overflow-y-auto">
+            <nav className="flex-1 space-y-1 overflow-y-auto">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-2.5 py-2 rounded-2xl text-sm font-medium transition-all ${
+                    `flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-white/90 dark:bg-white/[0.12] text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-white/[0.06]'
+                        ? 'bg-[#EFEDE8] dark:bg-white/[0.1] text-[#14161A] dark:text-white'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                     }`
                   }
                 >
-                  <span className={`ios-icon ${item.iconBg}`}>
-                    <item.icon className="w-4 h-4" />
+                  <span className={`ios-icon ${item.tint}`}>
+                    <item.icon className="w-4 h-4" strokeWidth={1.75} />
                   </span>
                   <span className="flex-1">{item.label}</span>
                   {item.badge ? (
-                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#FF375F] text-white font-bold">
+                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-semibold">
                       {item.badge}
                     </span>
                   ) : null}
@@ -238,69 +236,65 @@ export function AppLayout({
             </nav>
             <button
               onClick={handleLogout}
-              className="mt-4 flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-semibold text-[#FF375F] hover:bg-[#FF375F]/10 transition-colors"
+              className="mt-4 flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
             >
-              <LogOut className="w-4 h-4" /> Log out
+              <LogOut className="w-4 h-4" strokeWidth={1.8} /> Log out
             </button>
           </aside>
         </div>
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-4 py-5 pb-28 lg:pb-8 flex gap-6">
-        {/* Left Sidebar (Desktop) — iOS Liquid Glass Card */}
-        <aside className="hidden lg:flex flex-col w-64 shrink-0 sticky top-20 h-[calc(100vh-6rem)]">
-          <div className="card p-3 flex flex-col h-full">
-            <nav className="space-y-1 flex-1 overflow-y-auto pr-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `group flex items-center gap-3 px-2.5 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
-                      isActive
-                        ? 'bg-gradient-to-r from-[#2563EB]/15 via-[#0EA5E9]/12 to-[#10B981]/10 dark:from-white/[0.14] dark:to-white/[0.08] text-slate-900 dark:text-white shadow-sm ring-1 ring-sky-500/20 dark:ring-white/15'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06] hover:text-slate-900 dark:hover:text-white'
-                    }`
-                  }
-                >
-                  <span className={`ios-icon ${item.iconBg} group-hover:scale-105 transition-transform`}>
-                    <item.icon className="w-4 h-4" />
-                  </span>
-                  <span className="flex-1">{item.label}</span>
-                  {item.badge ? (
-                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#FF375F] text-white font-bold shadow-sm">
-                      {item.badge > 99 ? '99+' : item.badge}
-                    </span>
-                  ) : null}
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="pt-3 mt-2 border-t border-slate-200/70 dark:border-white/[0.08]">
-              <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 px-2.5 mb-2">
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      connected ? 'bg-[#34C759] shadow-[0_0_8px_#34C759]' : 'bg-[#FF9F0A] animate-pulse'
-                    }`}
-                  />
-                  {connected ? 'Live connected' : 'Reconnecting...'}
-                </span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-2.5 py-2 rounded-2xl text-sm font-medium text-slate-500 hover:text-[#FF375F] hover:bg-[#FF375F]/10 transition-colors"
+      <div className="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-4 py-6 pb-28 lg:pb-10 flex gap-7">
+        {/* Minimal Left Sidebar (Desktop) — Calm, airy, transparent tinted icons */}
+        <aside className="hidden lg:flex flex-col w-56 shrink-0 sticky top-20 h-[calc(100vh-6rem)]">
+          <nav className="space-y-1 flex-1 overflow-y-auto pr-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `group flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm transition-all duration-150 ${
+                    isActive
+                      ? 'bg-white/90 dark:bg-white/[0.09] text-[#14161A] dark:text-white font-semibold border border-[#E7E5DF] dark:border-white/[0.1] shadow-[0_1px_4px_rgba(0,0,0,0.04)]'
+                      : 'text-slate-600 dark:text-slate-400 font-medium border border-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.05] hover:text-[#14161A] dark:hover:text-white'
+                  }`
+                }
               >
-                <LogOut className="w-4 h-4 ml-1" />
-                Log out
-              </button>
+                <span className={`ios-icon ${item.tint} opacity-85 group-hover:opacity-100`}>
+                  <item.icon className="w-4 h-4" strokeWidth={1.75} />
+                </span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge ? (
+                  <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-semibold">
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                ) : null}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="pt-3 mt-2 border-t border-[#E7E5DF]/80 dark:border-white/[0.07]">
+            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 px-3 mb-2">
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  connected ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                }`}
+              />
+              {connected ? 'Connected' : 'Reconnecting...'}
             </div>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/[0.08] transition-colors"
+            >
+              <LogOut className="w-4 h-4" strokeWidth={1.75} />
+              Log out
+            </button>
           </div>
         </aside>
 
         {/* Center Main Column */}
-        <main className={`flex-1 min-w-0 ${fullWidth ? '' : 'max-w-3xl mx-auto lg:mx-0'}`}>
+        <main className={`flex-1 min-w-0 ${fullWidth ? '' : 'max-w-2xl mx-auto lg:mx-0'}`}>
           {children}
         </main>
 
@@ -312,8 +306,8 @@ export function AppLayout({
         )}
       </div>
 
-      {/* Floating iOS Liquid Glass Pill Tab Bar (Mobile) */}
-      <nav className="lg:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full glass border border-white/80 dark:border-white/[0.14] px-2 py-2 flex items-center justify-around shadow-[0_14px_40px_rgba(0,0,0,0.22)]">
+      {/* Subtle Translucent Mobile Pill Tab Bar */}
+      <nav className="lg:hidden fixed bottom-3 left-4 right-4 z-40 rounded-full glass border border-[#E7E5DF] dark:border-white/[0.12] px-2 py-1.5 flex items-center justify-around shadow-[0_10px_30px_rgba(0,0,0,0.14)]">
         {[
           { to: '/home', icon: Home, label: 'Home' },
           { to: '/explore', icon: Compass, label: 'Explore' },
@@ -325,17 +319,17 @@ export function AppLayout({
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `relative flex flex-col items-center gap-0.5 px-3.5 py-1.5 rounded-full text-[10px] font-semibold transition-all ${
+              `relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full text-[10px] font-medium transition-all ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#2563EB] to-[#10B981] text-white shadow-[0_4px_14px_rgba(14,165,233,0.45)]'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#14161A]/10 dark:bg-white/[0.14] text-[#14161A] dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400'
               }`
             }
           >
-            <item.icon className="w-4 h-4" />
+            <item.icon className="w-4 h-4" strokeWidth={1.8} />
             <span>{item.label}</span>
             {item.badge ? (
-              <span className="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-[#FF375F] ring-2 ring-white dark:ring-[#080C17]" />
+              <span className="absolute top-1 right-2 w-1.5 h-1.5 rounded-full bg-rose-500" />
             ) : null}
           </NavLink>
         ))}

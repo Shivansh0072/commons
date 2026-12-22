@@ -209,8 +209,8 @@ export function HomePage() {
                   {active && (
                     <motion.span
                       layoutId="home-feed-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] shadow-[0_4px_14px_rgba(14,165,233,0.4)]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#14161A] dark:bg-white/[0.16] shadow-sm"
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
