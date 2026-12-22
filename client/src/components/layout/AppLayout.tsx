@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../ui';
+import { BrandLogo } from '../ui/BrandLogo';
 
 export function AppLayout({
   children,
@@ -88,9 +89,7 @@ export function AppLayout({
               <Menu className="w-5 h-5" />
             </button>
             <Link to="/home" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C5CFC] via-[#6D4CFF] to-[#22D3EE] flex items-center justify-center text-white font-display font-bold shadow-[0_0_20px_rgba(124,92,252,0.45)] group-hover:scale-105 transition-transform">
-                N
-              </div>
+              <BrandLogo size="md" className="group-hover:scale-105 transition-transform" />
               <div className="hidden sm:block leading-tight">
                 <p className="font-bold tracking-tight text-sm group-hover:text-brand-500 transition-colors">
                   NITH Commons

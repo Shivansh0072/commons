@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { extractErrorMessage } from '../services/api';
 
 export function LoginPage() {
@@ -39,10 +40,8 @@ export function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[#F6F7FC] dark:bg-[#06080F] dark:aurora-bg">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 flex items-center justify-center text-white font-black shadow-lg">
-              N
-            </div>
+          <Link to="/" className="inline-flex items-center justify-center mb-2">
+            <BrandLogo size="lg" />
           </Link>
           <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">

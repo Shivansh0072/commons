@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./client/public/logo.jpg" alt="NITH Commons Logo" width="110" style="border-radius: 50%;" />
+
 # NITH Commons
 
 **A Private, Pseudonymous Social Network for Verified NIT Hamirpur Students**

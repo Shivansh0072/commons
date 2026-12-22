@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { FadeUp, smoothEase, SpotlightCard } from '../components/ui/Motion';
 
 // Lazy-load Three.js so logged-in users never download the 3D bundle
@@ -41,9 +42,7 @@ export function LandingPage() {
       <header className="sticky top-4 z-20 max-w-6xl mx-auto px-4 sm:px-5">
         <div className="rounded-full px-4 sm:px-6 h-16 bg-[#0B0F1A]/65 backdrop-blur-2xl border border-white/[0.09] shadow-[0_8px_32px_rgba(0,0,0,0.45)] flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C5CFC] via-[#6D4CFF] to-[#22D3EE] flex items-center justify-center text-white font-display font-bold shadow-[0_0_24px_rgba(124,92,252,0.55)] group-hover:scale-105 transition-transform">
-              N
-            </div>
+            <BrandLogo size="md" className="group-hover:scale-105 transition-transform" />
             <span className="font-display font-bold text-base sm:text-lg tracking-tight">
               NITH Commons
             </span>
