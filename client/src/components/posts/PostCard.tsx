@@ -1,0 +1,267 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { formatDistanceToNow } from 'date-fns';
+import {
+  ArrowBigDown,
+  ArrowBigUp,
+  Bookmark,
+  Flag,
+  Ghost,
+  MessageSquare,
+  Share2,
+  Trash2,
+} from 'lucide-react';
+import { api, extractErrorMessage } from '../../services/api';
+import { useToast } from '../../context/ToastContext';
+import type { Post } from '../../types';
+import { ReportModal } from '../moderation/ReportModal';
+import { Avatar, VerifiedBadge } from '../ui';
+
+export function PostCard({
+  post,
+  onUpdated,
+  onDeleted,
+  expanded = false,
+}: {
+  post: Post;
+  onUpdated?: (updated: Post) => void;
+  onDeleted?: (postId: string) => void;
+  expanded?: boolean;
+}) {
+  const { toast } = useToast();
+  const [voting, setVoting] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+
+  const handleVote = async (val: 1 | -1) => {
+    if (voting) return;
+    setVoting(true);
+    const nextVal = post.userVote === val ? 0 : val;
+    try {
+      const { data } = await api.post(`/posts/${post.id}/vote`, { value: nextVal });
+      onUpdated?.({
+        ...post,
+        upvotes: data.upvotes,
+        downvotes: data.downvotes,
+        score: data.score,
+        userVote: data.userVote,
+      });
+    } catch (err) {
+      toast({ title: 'Vote failed', description: extractErrorMessage(err), variant: 'error' });
+    } finally {
+      setVoting(false);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      const { data } = await api.post<{ isSaved: boolean }>(`/posts/${post.id}/save`);
+      onUpdated?.({ ...post, isSaved: data.isSaved });
+      toast({
+        title: data.isSaved ? 'Saved post' : 'Removed from saved',
+        variant: 'success',
+      });
+    } catch (err) {
+      toast({ title: 'Action failed', description: extractErrorMessage(err), variant: 'error' });
+    }
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/post/${post.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({ title: 'Link copied!', description: 'Share this campus discussion.', variant: 'success' });
+    } catch {
+      toast({ title: 'Link ready', description: url });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this post permanently?')) return;
+    try {
+      await api.delete(`/posts/${post.id}`);
+      toast({ title: 'Post deleted', variant: 'success' });
+      onDeleted?.(post.id);
+    } catch (err) {
+      toast({ title: 'Delete failed', description: extractErrorMessage(err), variant: 'error' });
+    }
+  };
+
+  const timeAgo = formatDistanceToNow(new Date(post.createdAt), { addSuffix: true });
+
+  return (
+    <>
+      <article className="card-hover p-5 space-y-3.5 animate-fade-in">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Avatar
+              name={post.author.displayName || 'N'}
+              src={post.author.avatar}
+              isAnonymous={post.isAnonymous}
+              size="md"
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {post.isAnonymous || !post.author.username ? (
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Anonymous NITHian
+                    <Ghost className="w-3.5 h-3.5 text-violet-400" />
+                  </span>
+                ) : (
+                  <Link
+                    to={`/profile/${post.author.username}`}
+                    className="text-sm font-semibold hover:text-brand-500 transition-colors truncate"
+                  >
+                    {post.author.displayName}
+                  </Link>
+                )}
+                {!post.isAnonymous && post.author.isVerified && (
+                  <VerifiedBadge role={post.author.role} />
+                )}
+                {!post.isAnonymous && post.author.username && (
+                  <span className="text-xs text-slate-400">@{post.author.username}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5 flex-wrap">
+                <span>{timeAgo}</span>
+                {post.category?.slug && (
+                  <>
+                    <span>•</span>
+                    <Link
+                      to={`/community/${post.category.slug}`}
+                      className="font-medium px-2 py-0.5 rounded-full text-[11px] hover:opacity-80 transition-opacity"
+                      style={{
+                        backgroundColor: `${post.category.color || '#6366f1'}20`,
+                        color: post.category.color || '#818cf8',
+                      }}
+                    >
+                      {post.category.name}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {post.isOwner && (
+              <button
+                onClick={handleDelete}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                title="Delete post"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+            {!post.isOwner && (
+              <button
+                onClick={() => setReportOpen(true)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
+                title="Report post"
+              >
+                <Flag className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Content */}
+        {expanded ? (
+          <div className="space-y-2.5">
+            <h1 className="text-xl font-bold tracking-tight leading-snug">{post.title}</h1>
+            <p className="text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap break-words">
+              {post.content}
+            </p>
+          </div>
+        ) : (
+          <Link to={`/post/${post.id}`} className="block group space-y-1.5">
+            <h2 className="text-base sm:text-[17px] font-bold tracking-tight group-hover:text-brand-500 transition-colors leading-snug">
+              {post.title}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed line-clamp-3 whitespace-pre-wrap break-words">
+              {post.content}
+            </p>
+          </Link>
+        )}
+
+        {/* Action Bar */}
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center rounded-xl bg-slate-100 dark:bg-white/[0.05] p-0.5">
+              <button
+                onClick={() => handleVote(1)}
+                className={`p-1.5 rounded-lg transition-colors ${
+                  post.userVote === 1
+                    ? 'bg-brand-500/20 text-brand-500'
+                    : 'text-slate-500 hover:text-brand-500'
+                }`}
+                aria-label="Upvote post"
+              >
+                <ArrowBigUp className={`w-5 h-5 ${post.userVote === 1 ? 'fill-current' : ''}`} />
+              </button>
+              <span
+                className={`text-xs font-bold px-1 min-w-[24px] text-center ${
+                  post.userVote === 1
+                    ? 'text-brand-500'
+                    : post.userVote === -1
+                      ? 'text-rose-500'
+                      : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {post.score}
+              </span>
+              <button
+                onClick={() => handleVote(-1)}
+                className={`p-1.5 rounded-lg transition-colors ${
+                  post.userVote === -1
+                    ? 'bg-rose-500/20 text-rose-500'
+                    : 'text-slate-500 hover:text-rose-500'
+                }`}
+                aria-label="Downvote post"
+              >
+                <ArrowBigDown className={`w-5 h-5 ${post.userVote === -1 ? 'fill-current' : ''}`} />
+              </button>
+            </div>
+
+            <Link
+              to={`/post/${post.id}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>{post.commentsCount}</span>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleSave}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+                post.isSaved
+                  ? 'text-brand-500 bg-brand-500/10'
+                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
+              }`}
+              title={post.isSaved ? 'Unsave' : 'Save post'}
+            >
+              <Bookmark className={`w-4 h-4 ${post.isSaved ? 'fill-current' : ''}`} />
+            </button>
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+              title="Copy link"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <ReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="post"
+        targetId={post.id}
+        targetLabel={post.title}
+      />
+    </>
+  );
+}

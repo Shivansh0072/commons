@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (NEVER commit secrets!)
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+client/.env.local
+client/.env.production
+
+# Build outputs
+client/dist/
+server/dist/
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage & Test artifacts
+coverage/
+.nyc_output/
+
+# Database exports & uploads (never commit real user data)
+*.dump
+*.archive
+uploads/
+server/uploads/

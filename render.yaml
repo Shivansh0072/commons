@@ -1,0 +1,42 @@
+# Render Blueprint for NITH Commons Backend (Web Service with WebSocket / Socket.IO support)
+# Vercel hosts the React frontend (`client/`), while Render hosts the persistent Express + Socket.IO server (`server/`).
+services:
+  - type: web
+    name: nith-commons-api
+    env: node
+    rootDir: server
+    plan: starter # Starter (always-on, no cold-start sleep) is recommended for 100-200 concurrent users
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_EMAIL_DOMAIN
+        value: nith.ac.in
+      - key: CLIENT_ORIGIN
+        sync: false # Set to your Vercel URL, e.g. https://nith-commons.vercel.app
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: MONGO_MAX_POOL_SIZE
+        value: "20"
+      - key: MONGO_MIN_POOL_SIZE
+        value: "5"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

@@ -1,0 +1,18 @@
+import mongoose from 'mongoose';
+
+const communitySchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 50 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    description: { type: String, required: true, trim: true, maxlength: 240 },
+    icon: { type: String, default: 'Hash' },
+    color: { type: String, default: '#6366f1' },
+    postsCount: { type: Number, default: 0 },
+    isActive: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
+communitySchema.index({ isActive: 1, postsCount: -1 });
+
+export const Community = mongoose.model('Community', communitySchema);

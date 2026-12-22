@@ -1,0 +1,17 @@
+{
+  "name": "nith-commons",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NITH Commons — A private, pseudonymous social network for verified NIT Hamirpur students",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
