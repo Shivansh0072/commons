@@ -104,17 +104,6 @@ export function LoginPage() {
             <LogIn className="w-4 h-4" />
             {submitting ? 'Signing in...' : 'Log in'}
           </button>
-
-          {import.meta.env.DEV && (
-            <div className="rounded-xl bg-brand-500/5 border border-brand-500/20 p-3 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-              <p className="font-semibold text-brand-500 dark:text-brand-300">
-                Demo accounts (after running <code>npm run seed</code>):
-              </p>
-              <p>Student: <code>quantumfox</code> / <code>Commons123!</code></p>
-              <p>Moderator: <code>hill_guardian</code> / <code>Commons123!</code></p>
-              <p>Admin: <code>commons_admin</code> / <code>Commons123!</code></p>
-            </div>
-          )}
         </form>
 
         <p className="text-center text-sm text-slate-500">
