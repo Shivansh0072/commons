@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { AmbientMotionBg } from '../components/ui/AmbientMotionBg';
 import { FloatingOrbitIcons } from '../components/ui/FloatingOrbitIcons';
 import { FadeUp } from '../components/ui/Motion';
 
@@ -24,7 +25,8 @@ export function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen ios-ambient-bg overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#F7F6F3] dark:bg-[#0B0D11] overflow-x-hidden">
+      <AmbientMotionBg />
       {/* Distinct Frosted Gradient Header */}
       <header className="sticky top-0 z-30 navbar-surface">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
@@ -57,7 +59,7 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-5 pt-16 pb-20 lg:pt-24">
+      <section className="relative z-10 max-w-6xl mx-auto px-5 pt-16 pb-20 lg:pt-24">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <FadeUp delay={0.04}>
@@ -105,7 +107,7 @@ export function LandingPage() {
       </section>
 
       {/* Calm Real Feature Row — Translucent Tinted Icons */}
-      <section className="max-w-6xl mx-auto px-5 pb-24">
+      <section className="relative z-10 max-w-6xl mx-auto px-5 pb-24">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {

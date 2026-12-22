@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { api, extractErrorMessage } from '../services/api';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { AmbientMotionBg } from '../components/ui/AmbientMotionBg';
 import { useToast } from '../context/ToastContext';
 
 export function RegisterPage() {
@@ -45,8 +46,9 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 ios-ambient-bg">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#F7F6F3] dark:bg-[#0B0D11]">
+      <AmbientMotionBg />
+      <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center justify-center mb-2">
             <BrandLogo size="lg" />

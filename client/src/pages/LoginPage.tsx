@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { AmbientMotionBg } from '../components/ui/AmbientMotionBg';
 import { extractErrorMessage } from '../services/api';
 
 export function LoginPage() {
@@ -37,8 +38,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 ios-ambient-bg">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#F7F6F3] dark:bg-[#0B0D11]">
+      <AmbientMotionBg />
+      <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center justify-center mb-2">
             <BrandLogo size="lg" />

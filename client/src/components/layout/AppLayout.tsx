@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Avatar } from '../ui';
+import { AmbientMotionBg } from '../ui/AmbientMotionBg';
 import { BrandLogo } from '../ui/BrandLogo';
 
 interface NavItem {
@@ -106,7 +107,8 @@ export function AppLayout({
   };
 
   return (
-    <div className="min-h-screen flex flex-col ios-ambient-bg">
+    <div className="relative min-h-screen flex flex-col bg-[#F7F6F3] dark:bg-[#0B0D11]">
+      <AmbientMotionBg subtle />
       {/* Distinct Frosted Gradient Navbar */}
       <header className="sticky top-0 z-40 navbar-surface">
         <div className="max-w-[1360px] mx-auto h-15 py-2.5 px-4 flex items-center justify-between gap-4">
@@ -245,7 +247,7 @@ export function AppLayout({
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-4 py-6 pb-28 lg:pb-10 flex gap-7">
+      <div className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-4 py-6 pb-28 lg:pb-10 flex gap-7">
         {/* Minimal Left Sidebar (Desktop) — Calm, airy, transparent tinted icons */}
         <aside className="hidden lg:flex flex-col w-56 shrink-0 sticky top-20 h-[calc(100vh-6rem)]">
           <nav className="space-y-1 flex-1 overflow-y-auto pr-1">
