@@ -26,7 +26,6 @@ export default defineConfig({
           query: ['@tanstack/react-query', 'axios'],
           socket: ['socket.io-client'],
           motion: ['framer-motion'],
-          three: ['three'],
         },
       },
     },
