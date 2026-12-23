@@ -11,9 +11,13 @@ import { buildCampusCommunities, resolveNitFromEmail } from './utils/nitDirector
 async function ensureDefaultCommunitiesAndBackfill() {
   // 1. Upsert all common inter-NIT pools
   for (const data of DEFAULT_COMMUNITIES) {
+    const { scope, allowedInstituteCode, ...insertFields } = data;
     await Community.findOneAndUpdate(
       { slug: data.slug },
-      { $setOnInsert: data, $set: { scope: 'common', allowedInstituteCode: null } },
+      {
+        $setOnInsert: insertFields,
+        $set: { scope: scope || 'common', allowedInstituteCode: allowedInstituteCode ?? null },
+      },
       { upsert: true }
     );
   }
