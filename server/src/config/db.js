@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
@@ -8,6 +9,9 @@ import { env } from './env.js';
  * Opening a brand-new database connection for every HTTP request is slow and
  * quickly overwhelms MongoDB. A connection pool keeps a small set of reusable
  * connections open (5 to 20) so 200 concurrent requests share them smoothly.
+ *
+ * Also includes a safe DNS SRV fallback for networks/routers (e.g., campus Wi-Fi
+ * or Windows Node 22 defaults) that block `_mongodb._tcp` SRV lookups.
  */
 export async function connectDB() {
   mongoose.set('strictQuery', true);
@@ -24,12 +28,26 @@ export async function connectDB() {
     console.warn('[DB] MongoDB disconnected');
   });
 
-  await mongoose.connect(env.MONGODB_URI, {
+  const options = {
     maxPoolSize: env.MONGO_MAX_POOL_SIZE,
     minPoolSize: env.MONGO_MIN_POOL_SIZE,
     serverSelectionTimeoutMS: 5000,
     socketTimeoutMS: 45000,
-  });
+  };
+
+  try {
+    await mongoose.connect(env.MONGODB_URI, options);
+  } catch (err) {
+    const isSrvDnsError =
+      env.MONGODB_URI.startsWith('mongodb+srv://') &&
+      (err?.syscall === 'querySrv' || err?.code === 'ECONNREFUSED' || String(err?.message).includes('querySrv'));
+
+    if (!isSrvDnsError) throw err;
+
+    console.warn('[DB] Local DNS blocked SRV lookup. Retrying with public DNS (1.1.1.1, 8.8.8.8)...');
+    dns.setServers(['1.1.1.1', '8.8.8.8']);
+    await mongoose.connect(env.MONGODB_URI, options);
+  }
 }
 
 export async function disconnectDB() {
