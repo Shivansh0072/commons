@@ -38,9 +38,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#F7F6F3] dark:bg-[#0B0D11]">
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-[#EEF2F7] dark:bg-[#0A0E17]">
       <AmbientMotionBg />
-      <div className="relative z-10 w-full max-w-md space-y-6">
+      <div className="relative z-10 w-full max-w-md space-y-5">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center justify-center mb-2">
             <BrandLogo size="lg" />
@@ -51,7 +51,9 @@ export function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="card p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="card overflow-hidden">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981]" />
+          <div className="p-6 space-y-4">
           {error && (
             <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 dark:text-rose-300 text-xs p-3">
               {error}
@@ -106,7 +108,19 @@ export function LoginPage() {
             <LogIn className="w-4 h-4" />
             {submitting ? 'Signing in...' : 'Log in'}
           </button>
+          </div>
         </form>
+
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          {['NITH', 'NITT', 'NITK', 'NITR', 'NITW', 'MNNIT', '+25 NITs'].map((code) => (
+            <span
+              key={code}
+              className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white/80 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+            >
+              {code}
+            </span>
+          ))}
+        </div>
 
         <p className="text-center text-sm text-slate-500">
           New to NITH Commons?{' '}

@@ -199,27 +199,28 @@ export function PostCard({
         )}
 
         {/* Action Bar */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
-          <div className="flex items-center gap-1.5">
-            <div className="inline-flex items-center rounded-full bg-[#F3F1EC] dark:bg-white/[0.06] border border-[#E7E5DF] dark:border-white/[0.08] p-0.5">
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-white/[0.07]">
+          <div className="flex items-center gap-2">
+            {/* Reddit-inspired warm orange upvote + cool indigo downvote pill */}
+            <div className="inline-flex items-center rounded-full bg-[#F1F5F9] dark:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] p-0.5">
               <button
                 onClick={() => handleVote(1)}
                 className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === 1
-                    ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
-                    : 'text-slate-500 hover:text-sky-600'
+                    ? 'bg-[#FF4500]/15 text-[#EA580C] dark:text-[#FB923C]'
+                    : 'text-slate-500 hover:bg-[#FF4500]/10 hover:text-[#EA580C]'
                 }`}
                 aria-label="Upvote post"
               >
                 <ArrowBigUp className={`w-4.5 h-4.5 ${post.userVote === 1 ? 'fill-current' : ''}`} />
               </button>
               <span
-                className={`text-xs font-semibold px-1.5 min-w-[24px] text-center ${
+                className={`text-xs font-bold px-1.5 min-w-[24px] text-center ${
                   post.userVote === 1
-                    ? 'text-sky-600 dark:text-sky-400'
+                    ? 'text-[#EA580C] dark:text-[#FB923C]'
                     : post.userVote === -1
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-slate-600 dark:text-slate-300'
+                      ? 'text-[#6366F1] dark:text-[#A5B4FC]'
+                      : 'text-slate-700 dark:text-slate-200'
                 }`}
               >
                 {post.score}
@@ -228,8 +229,8 @@ export function PostCard({
                 onClick={() => handleVote(-1)}
                 className={`p-1.5 rounded-full active:scale-90 transition-all ${
                   post.userVote === -1
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'text-slate-500 hover:text-amber-600'
+                    ? 'bg-[#6366F1]/15 text-[#4F46E5] dark:text-[#A5B4FC]'
+                    : 'text-slate-500 hover:bg-[#6366F1]/10 hover:text-[#4F46E5]'
                 }`}
                 aria-label="Downvote post"
               >
@@ -239,7 +240,7 @@ export function PostCard({
 
             <Link
               to={`/post/${post.id}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 bg-[#F1F5F9]/70 dark:bg-white/[0.05] hover:bg-sky-500/12 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
             >
               <MessageSquare className="w-4 h-4" />
               <span>{post.commentsCount}</span>
@@ -249,10 +250,10 @@ export function PostCard({
           <div className="flex items-center gap-1">
             <button
               onClick={handleSave}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 post.isSaved
-                  ? 'text-brand-500 bg-brand-500/10'
-                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
+                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15'
+                  : 'text-slate-500 hover:bg-amber-500/10 hover:text-amber-600'
               }`}
               title={post.isSaved ? 'Unsave' : 'Save post'}
             >
@@ -260,7 +261,7 @@ export function PostCard({
             </button>
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-500 hover:bg-emerald-500/10 hover:text-emerald-600 transition-colors"
               title="Copy link"
             >
               <Share2 className="w-4 h-4" />

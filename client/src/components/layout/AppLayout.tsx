@@ -107,7 +107,7 @@ export function AppLayout({
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#F7F6F3] dark:bg-[#0B0D11]">
+    <div className="relative min-h-screen flex flex-col bg-[#EEF2F7] dark:bg-[#0A0E17]">
       <AmbientMotionBg subtle />
       {/* Distinct Frosted Gradient Navbar */}
       <header className="sticky top-0 z-40 navbar-surface">
