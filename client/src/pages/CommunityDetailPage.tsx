@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Globe, Lock, LogOut, Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, Globe, Lock, LogOut, Plus, ShieldAlert, Trash2, UserPlus, Users } from 'lucide-react';
 import { api, extractErrorMessage } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import type { Community, Post, PublicUser } from '../types';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -12,6 +13,7 @@ import { Avatar, EmptyState, LoadingSpinner, Modal } from '../components/ui';
 export function CommunityDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const [community, setCommunity] = useState<Community | null>(null);
@@ -67,6 +69,28 @@ export function CommunityDetailPage() {
       toast({ title: 'Could not invite', description: extractErrorMessage(err), variant: 'error' });
     } finally {
       setInvitingId(null);
+    }
+  };
+
+  const handleVoteRemove = async (targetUserId: string, targetUsername: string) => {
+    if (!slug || !community) return;
+    const reason = window.prompt(
+      `Vote to remove @${targetUsername} from ${community.name} (20% of members triggers removal + 3-day ban).\nOptional reason:`
+    );
+    if (reason === null) return;
+    try {
+      const { data } = await api.post(`/communities/${slug}/vote-remove`, {
+        targetUserId,
+        reason: reason.trim(),
+      });
+      toast({
+        title: data.removed ? 'Member removed (3-day ban)' : 'Vote recorded',
+        description: data.message,
+        variant: data.removed ? 'success' : 'info',
+      });
+      loadRoom();
+    } catch (err) {
+      toast({ title: 'Vote failed', description: extractErrorMessage(err), variant: 'error' });
     }
   };
 
@@ -156,25 +180,50 @@ export function CommunityDetailPage() {
                 </div>
               </div>
 
-              {/* Member avatars preview for Personal rooms or invited Campus guests */}
+              {/* Member avatars preview + 20% Vote-to-Remove control for Campus guests & Personal rooms */}
               {community.members && community.members.length > 0 && (
-                <div className="pt-3 border-t border-slate-200/70 dark:border-white/[0.07] flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-medium text-slate-400 mr-1">
-                    {community.scope === 'campus' ? 'Invited guests:' : 'Members:'}
-                  </span>
-                  {community.members.map((m) => (
-                    <Link
-                      key={m.id}
-                      to={`/profile/${m.username}`}
-                      className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-xs font-medium hover:bg-sky-500/10 transition-colors"
-                    >
-                      <Avatar name={m.displayName} src={m.avatar} size="xs" />
-                      @{m.username}
-                      {m.instituteCode && (
-                        <span className="text-[10px] font-mono text-slate-400">{m.instituteCode}</span>
-                      )}
-                    </Link>
-                  ))}
+                <div className="pt-3 border-t border-slate-200/70 dark:border-white/[0.07] space-y-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-[11px] font-medium text-slate-400">
+                      {community.scope === 'campus' ? 'Invited guests:' : 'Members:'}
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      ≥20% vote ({community.kickThreshold || 1} of {community.totalEligibleMembers || community.members.length}) removes a member for 3 days
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {community.members.map((m) => (
+                      <div
+                        key={m.id}
+                        className="inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-xs font-medium"
+                      >
+                        <Link
+                          to={`/profile/${m.username}`}
+                          className="inline-flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                        >
+                          <Avatar name={m.displayName} src={m.avatar} size="xs" />
+                          @{m.username}
+                          {m.instituteCode && (
+                            <span className="text-[10px] font-mono text-slate-400">{m.instituteCode}</span>
+                          )}
+                        </Link>
+                        {m.id !== user?.id && (
+                          <button
+                            onClick={() => handleVoteRemove(m.id, m.username)}
+                            className={`ml-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold transition-colors ${
+                              m.hasMyKickVote
+                                ? 'bg-rose-500/20 text-rose-500'
+                                : 'text-slate-400 hover:bg-rose-500/15 hover:text-rose-500'
+                            }`}
+                            title={`Vote to remove @${m.username} (20% = 3-day room ban)`}
+                          >
+                            <ShieldAlert className="w-3 h-3" />
+                            {m.kickVotes ? `${m.kickVotes}` : 'Report'}
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -193,12 +242,26 @@ export function CommunityDetailPage() {
             ) : (
               <div className="space-y-4">
                 {posts.map((p) => (
-                  <PostCard
-                    key={p.id}
-                    post={p}
-                    onUpdated={(u) => setPosts((prev) => prev.map((x) => (x.id === u.id ? u : x)))}
-                    onDeleted={(id) => setPosts((prev) => prev.filter((x) => x.id !== id))}
-                  />
+                  <div key={p.id} className="space-y-1.5">
+                    <PostCard
+                      post={p}
+                      onUpdated={(u) => setPosts((prev) => prev.map((x) => (x.id === u.id ? u : x)))}
+                      onDeleted={(id) => setPosts((prev) => prev.filter((x) => x.id !== id))}
+                    />
+                    {(community.scope === 'campus' || community.scope === 'personal') &&
+                      !p.isOwner &&
+                      !p.isAnonymous &&
+                      p.author.id && (
+                        <div className="flex justify-end pr-2">
+                          <button
+                            onClick={() => handleVoteRemove(p.author.id!, p.author.username || 'member')}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-rose-500 transition-colors"
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" /> Vote remove @{p.author.username} from room (20% = 3-day ban)
+                          </button>
+                        </div>
+                      )}
+                  </div>
                 ))}
               </div>
             )}

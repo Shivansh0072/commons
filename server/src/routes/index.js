@@ -67,6 +67,7 @@ router.post('/communities/invites/:id/reject', requireAuth, requireVerifiedEmail
 router.post('/communities/personal', requireAuth, requireVerifiedEmail, validateBody(schemas.createPersonalRoomSchema), communityCtrl.createPersonalRoom);
 router.get('/communities/:slug', optionalAuth, communityCtrl.getCommunityBySlug);
 router.post('/communities/:slug/invite', requireAuth, requireVerifiedEmail, validateBody(schemas.inviteToRoomSchema), communityCtrl.inviteToRoom);
+router.post('/communities/:slug/vote-remove', requireAuth, requireVerifiedEmail, validateBody(schemas.voteRemoveRoomMemberSchema), communityCtrl.voteRemoveFromRoom);
 router.delete('/communities/:slug/membership', requireAuth, requireVerifiedEmail, communityCtrl.leaveOrDeleteRoom);
 router.post(
   '/communities',

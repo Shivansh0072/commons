@@ -71,6 +71,8 @@ export interface CommunityMember {
   displayName: string;
   avatar: string;
   instituteCode?: string;
+  kickVotes?: number;
+  hasMyKickVote?: boolean;
 }
 
 export interface Community {
@@ -87,6 +89,8 @@ export interface Community {
   isOwner?: boolean;
   isGuest?: boolean;
   membersCount?: number;
+  totalEligibleMembers?: number;
+  kickThreshold?: number;
   maxMembers?: number;
   members?: CommunityMember[];
   postsCount: number;

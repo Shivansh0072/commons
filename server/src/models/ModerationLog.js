@@ -15,6 +15,7 @@ const moderationLogSchema = new mongoose.Schema(
         'resolve_report',
         'create_community',
         'update_community',
+        'room_vote_ban',
       ],
       required: true,
     },

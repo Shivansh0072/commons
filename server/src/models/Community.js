@@ -32,6 +32,19 @@ const communitySchema = new mongoose.Schema(
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
       default: [],
     },
+    // Temporary room bans triggered by >=20% member vote-to-remove (default 3 days)
+    bannedMembers: {
+      type: [
+        {
+          userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+          bannedUntil: { type: Date, required: true },
+          reason: { type: String, default: 'Removed by community vote (>=20%)' },
+          votesCount: { type: Number, default: 0 },
+          _id: false,
+        },
+      ],
+      default: [],
+    },
     maxMembers: {
       type: Number,
       default: 25,

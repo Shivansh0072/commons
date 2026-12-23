@@ -3,9 +3,16 @@ import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { Community } from '../models/Community.js';
 import { ModerationLog } from '../models/ModerationLog.js';
 import { RoomInvite } from '../models/RoomInvite.js';
+import { RoomKickVote } from '../models/RoomKickVote.js';
 import { User } from '../models/User.js';
 import { createNotification } from '../utils/relations.js';
-import { canAccessCommunity, canInviteToCommunity } from '../utils/roomAccess.js';
+import {
+  canAccessCommunity,
+  canInviteToCommunity,
+  computeKickThreshold,
+  getActiveRoomBan,
+  ROOM_BAN_DURATION_MS,
+} from '../utils/roomAccess.js';
 
 function serializeCommunity(c, user = null) {
   const canAccess = canAccessCommunity(c, user);
@@ -104,6 +111,18 @@ export const getCommunityBySlug = asyncHandler(async (req, res) => {
   }
 
   if (!canAccessCommunity(community, req.user)) {
+    const activeBan = getActiveRoomBan(community, req.user?._id);
+    if (activeBan) {
+      const hoursLeft = Math.max(
+        1,
+        Math.ceil((new Date(activeBan.bannedUntil).getTime() - Date.now()) / (60 * 60 * 1000))
+      );
+      throw new AppError(
+        `You were temporarily removed from ${community.name} by community vote. Ban expires in ~${hoursLeft} hour(s).`,
+        403,
+        'ROOM_BANNED'
+      );
+    }
     throw new AppError(
       community.scope === 'personal'
         ? 'This personal room is invite-only.'
@@ -113,6 +132,31 @@ export const getCommunityBySlug = asyncHandler(async (req, res) => {
     );
   }
 
+  // Also return native campus students count so 20% threshold is accurate & transparent
+  let totalEligibleMembers = (community.members || []).length;
+  if (community.scope === 'campus') {
+    const nativeCount = await User.countDocuments({
+      instituteCode: community.allowedInstituteCode,
+      isEmailVerified: true,
+      accountStatus: { $ne: 'suspended' },
+    });
+    totalEligibleMembers = nativeCount + (community.members || []).length;
+  }
+
+  const voteAgg = await RoomKickVote.aggregate([
+    { $match: { communityId: community._id } },
+    { $group: { _id: '$targetUserId', count: { $sum: 1 } } },
+  ]);
+  const votesByTarget = new Map(voteAgg.map((v) => [String(v._id), v.count]));
+  const myVotes = req.user
+    ? await RoomKickVote.find({ communityId: community._id, voterId: req.user._id })
+        .select('targetUserId')
+        .lean()
+    : [];
+  const myVotedSet = new Set(myVotes.map((v) => String(v.targetUserId)));
+
+  const kickThreshold = computeKickThreshold(totalEligibleMembers);
+
   const memberList = (community.members || [])
     .filter((m) => m && typeof m === 'object')
     .map((m) => ({
@@ -121,6 +165,8 @@ export const getCommunityBySlug = asyncHandler(async (req, res) => {
       displayName: m.displayName || m.username,
       avatar: m.avatar || '',
       instituteCode: m.privacySettings?.showInstitute !== false ? m.instituteCode || '' : '',
+      kickVotes: votesByTarget.get(String(m._id)) || 0,
+      hasMyKickVote: myVotedSet.has(String(m._id)),
     }));
 
   res.json({
@@ -128,6 +174,8 @@ export const getCommunityBySlug = asyncHandler(async (req, res) => {
     community: {
       ...serializeCommunity(community, req.user),
       members: memberList,
+      totalEligibleMembers,
+      kickThreshold,
     },
   });
 });
@@ -224,6 +272,28 @@ export const inviteToRoom = asyncHandler(async (req, res) => {
   const invitee = await User.findById(inviteeId).select('username displayName instituteCode isEmailVerified');
   if (!invitee || !invitee.isEmailVerified) {
     throw new AppError('Student not found.', 404, 'USER_NOT_FOUND');
+  }
+
+  // Enforce 3-day room ban after >=20% community vote removal
+  const activeBan = getActiveRoomBan(community, invitee._id);
+  if (activeBan) {
+    const hoursLeft = Math.max(
+      1,
+      Math.ceil((new Date(activeBan.bannedUntil).getTime() - Date.now()) / (60 * 60 * 1000))
+    );
+    throw new AppError(
+      `@${invitee.username} was removed by room vote and cannot be re-invited for ~${hoursLeft} more hour(s).`,
+      403,
+      'ROOM_BANNED'
+    );
+  }
+
+  // Clean up any expired ban record before sending a fresh invite
+  if ((community.bannedMembers || []).some((b) => String(b.userId) === String(invitee._id))) {
+    community.bannedMembers = community.bannedMembers.filter(
+      (b) => String(b.userId) !== String(invitee._id)
+    );
+    await community.save();
   }
 
   if (community.scope === 'campus' && invitee.instituteCode === community.allowedInstituteCode) {
@@ -324,19 +394,36 @@ export const acceptRoomInvite = asyncHandler(async (req, res) => {
   });
   if (!invite) throw new AppError('Room invite not found.', 404, 'INVITE_NOT_FOUND');
 
+  const room = await Community.findById(invite.communityId);
+  if (!room || !room.isActive) {
+    throw new AppError('This room is no longer available.', 404, 'COMMUNITY_NOT_FOUND');
+  }
+
+  const activeBan = getActiveRoomBan(room, req.user._id);
+  if (activeBan) {
+    const hoursLeft = Math.max(
+      1,
+      Math.ceil((new Date(activeBan.bannedUntil).getTime() - Date.now()) / (60 * 60 * 1000))
+    );
+    throw new AppError(
+      `You are temporarily banned from ${room.name} for ~${hoursLeft} more hour(s).`,
+      403,
+      'ROOM_BANNED'
+    );
+  }
+
   invite.status = 'accepted';
   await invite.save();
 
-  const room = await Community.findByIdAndUpdate(
-    invite.communityId,
-    { $addToSet: { members: req.user._id } },
-    { new: true }
-  );
+  await Community.findByIdAndUpdate(invite.communityId, {
+    $addToSet: { members: req.user._id },
+    $pull: { bannedMembers: { userId: req.user._id } },
+  });
 
   res.json({
     success: true,
-    message: room ? `Joined ${room.name}!` : 'Invite accepted!',
-    slug: room?.slug || null,
+    message: `Joined ${room.name}!`,
+    slug: room.slug,
   });
 });
 
@@ -365,6 +452,126 @@ export const leaveOrDeleteRoom = asyncHandler(async (req, res) => {
 
   await Community.findByIdAndUpdate(community._id, { $pull: { members: req.user._id } });
   res.json({ success: true, message: `You left ${community.name}.` });
+});
+
+export const voteRemoveFromRoom = asyncHandler(async (req, res) => {
+  const { slug } = req.params;
+  const { targetUserId, reason } = req.body;
+
+  if (String(targetUserId) === String(req.user._id)) {
+    throw new AppError('You cannot vote to remove yourself.', 400, 'INVALID_ACTION');
+  }
+
+  const community = await Community.findOne({ slug: slug.toLowerCase(), isActive: true });
+  if (!community) throw new AppError('Room not found.', 404, 'COMMUNITY_NOT_FOUND');
+
+  if (community.scope === 'common') {
+    throw new AppError(
+      'Use the standard report button for open inter-NIT pools.',
+      400,
+      'INVALID_SCOPE'
+    );
+  }
+
+  if (!canAccessCommunity(community, req.user)) {
+    throw new AppError('Only members of this room can vote to remove someone.', 403, 'FORBIDDEN');
+  }
+
+  const target = await User.findById(targetUserId).select('username instituteCode isEmailVerified');
+  if (!target) throw new AppError('Member not found.', 404, 'USER_NOT_FOUND');
+
+  if (community.ownerId && String(community.ownerId) === String(target._id)) {
+    throw new AppError('The room creator cannot be vote-removed.', 400, 'CANNOT_REMOVE_OWNER');
+  }
+
+  // Record one unique vote per voter per target per room
+  await RoomKickVote.findOneAndUpdate(
+    { communityId: community._id, targetUserId: target._id, voterId: req.user._id },
+    {
+      communityId: community._id,
+      targetUserId: target._id,
+      voterId: req.user._id,
+      reason: reason || 'Disruptive behavior reported by member',
+    },
+    { upsert: true, new: true }
+  );
+
+  // Calculate total eligible room members (native NITians + invited guests, or personal squad members)
+  let totalMembers = (community.members || []).length;
+  if (community.scope === 'campus') {
+    const nativeCount = await User.countDocuments({
+      instituteCode: community.allowedInstituteCode,
+      isEmailVerified: true,
+      accountStatus: { $ne: 'suspended' },
+    });
+    totalMembers = nativeCount + (community.members || []).length;
+  }
+
+  const votesCount = await RoomKickVote.countDocuments({
+    communityId: community._id,
+    targetUserId: target._id,
+  });
+  const threshold = computeKickThreshold(totalMembers);
+  const ratio = votesCount / Math.max(1, totalMembers);
+
+  let removed = false;
+  let bannedUntil = null;
+
+  if (votesCount >= threshold) {
+    removed = true;
+    bannedUntil = new Date(Date.now() + ROOM_BAN_DURATION_MS);
+
+    // Remove from room members (outsider guest or personal room member) & add 3-day ban
+    community.members = (community.members || []).filter(
+      (m) => String(m) !== String(target._id)
+    );
+    community.bannedMembers = (community.bannedMembers || []).filter(
+      (b) => String(b.userId) !== String(target._id)
+    );
+    community.bannedMembers.push({
+      userId: target._id,
+      bannedUntil,
+      reason: reason || 'Removed by >=20% room member vote',
+      votesCount,
+    });
+    await community.save();
+
+    // Cancel any pending invites for this user in this room & reset completed vote cycle
+    await Promise.all([
+      RoomInvite.updateMany(
+        { communityId: community._id, inviteeId: target._id, status: 'pending' },
+        { $set: { status: 'cancelled' } }
+      ),
+      RoomKickVote.deleteMany({ communityId: community._id, targetUserId: target._id }),
+      ModerationLog.create({
+        actorId: req.user._id,
+        action: 'room_vote_ban',
+        targetType: 'user',
+        targetId: target._id,
+        reason: `Removed from ${community.name} by ${votesCount}/${totalMembers} (${Math.round(ratio * 100)}%) vote — 3-day ban`,
+        metadata: { communityId: String(community._id), bannedUntil },
+      }),
+      createNotification(req.app, {
+        recipientId: target._id,
+        type: 'moderation_warning',
+        referenceType: 'community',
+        referenceId: community._id,
+        message: `You were removed from "${community.name}" by community vote (>=20%) and cannot rejoin for 3 days. After 3 days, a fresh invite is required for guest/personal access.`,
+      }),
+    ]);
+  }
+
+  res.json({
+    success: true,
+    removed,
+    votesCount,
+    totalMembers,
+    threshold,
+    bannedUntil,
+    message: removed
+      ? `@${target.username} reached ${Math.round(ratio * 100)}% votes and was removed + banned from ${community.name} for 3 days.`
+      : `Vote recorded (${votesCount}/${threshold} needed — 20% of room members to remove).`,
+  });
 });
 
 export const createCommunity = asyncHandler(async (req, res) => {

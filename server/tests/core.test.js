@@ -5,7 +5,12 @@ import { isAllowedInstitutionalEmail } from '../src/utils/email.js';
 import { signToken, verifyToken } from '../src/utils/jwt.js';
 import { NIT_INSTITUTES, resolveNitFromEmail } from '../src/utils/nitDirectory.js';
 import { serializePost, serializePublicUser } from '../src/utils/privacy.js';
-import { canAccessCommunity, canInviteToCommunity } from '../src/utils/roomAccess.js';
+import {
+  canAccessCommunity,
+  canInviteToCommunity,
+  computeKickThreshold,
+  getActiveRoomBan,
+} from '../src/utils/roomAccess.js';
 
 test('NIT domain validation accepts all 31 official NITs and rejects spoofs', () => {
   assert.equal(NIT_INSTITUTES.length, 31);
@@ -143,4 +148,34 @@ test('Room access control enforces campus guest invites and personal room privac
   assert.equal(canAccessCommunity(personalRoom, outsider), false);
   assert.equal(canInviteToCommunity(personalRoom, nittGuest), true);
   assert.equal(canInviteToCommunity(personalRoom, outsider), false);
+});
+
+test('20% vote-to-remove threshold and 3-day room ban enforce cooldown properly', () => {
+  assert.equal(computeKickThreshold(5), 1);   // ceil(5 * 0.2) = 1
+  assert.equal(computeKickThreshold(10), 2);  // ceil(10 * 0.2) = 2
+  assert.equal(computeKickThreshold(12), 3);  // ceil(12 * 0.2) = 3
+  assert.equal(computeKickThreshold(25), 5);  // ceil(25 * 0.2) = 5
+
+  const now = new Date('2026-12-23T12:00:00Z');
+  const futureBan = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+  const expiredBan = new Date(now.getTime() - 1000);
+
+  const bannedNativeRoom = {
+    scope: 'campus',
+    allowedInstituteCode: 'NITH',
+    members: [],
+    bannedMembers: [{ userId: 'u1', bannedUntil: futureBan }],
+  };
+  const nithUser = { _id: 'u1', instituteCode: 'NITH' };
+  // Active 3-day ban overrides even native campus access & inviting!
+  assert.ok(getActiveRoomBan(bannedNativeRoom, 'u1', now));
+  assert.equal(canAccessCommunity(bannedNativeRoom, nithUser, now), false);
+  assert.equal(canInviteToCommunity(bannedNativeRoom, nithUser, now), false);
+
+  const expiredBanRoom = {
+    ...bannedNativeRoom,
+    bannedMembers: [{ userId: 'u1', bannedUntil: expiredBan }],
+  };
+  assert.equal(getActiveRoomBan(expiredBanRoom, 'u1', now), null);
+  assert.equal(canAccessCommunity(expiredBanRoom, nithUser, now), true);
 });

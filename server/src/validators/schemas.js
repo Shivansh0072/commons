@@ -36,12 +36,26 @@ export const registerSchema = z
   });
 
 export const verifyEmailSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Valid email required'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Valid email required')
+    .refine((e) => isAllowedInstitutionalEmail(e), {
+      message: 'Only official student emails from the 31 NITs are allowed.',
+    }),
   otp: z.string().trim().regex(/^\d{6}$/, 'Verification code must be 6 digits'),
 });
 
 export const resendOtpSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Valid email required'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Valid email required')
+    .refine((e) => isAllowedInstitutionalEmail(e), {
+      message: 'Only official student emails from the 31 NITs are allowed.',
+    }),
 });
 
 export const loginSchema = z.object({
@@ -199,4 +213,9 @@ export const createPersonalRoomSchema = z.object({
 
 export const inviteToRoomSchema = z.object({
   inviteeId: z.string().trim().min(1, 'Select a student to invite'),
+});
+
+export const voteRemoveRoomMemberSchema = z.object({
+  targetUserId: z.string().trim().min(1, 'Target member ID required'),
+  reason: z.string().trim().max(240).optional().default(''),
 });

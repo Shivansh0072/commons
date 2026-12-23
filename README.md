@@ -4,9 +4,9 @@
 
 # NIT Commons
 
-**A Private, Pseudonymous Inter-NIT Social Network for Verified Students Across All 31 NITs in India**
+**The Campus Connect Network for Verified Students Across All 31 NITs in India**
 
-Verify once with your official NIT email. Unlock your exclusive campus room. Connect in pan-India pools for fests, sports, placements & real-time chat.
+Making networking effortless, communication simpler, and peer support pan-India — whether it’s placements, internships, fests, sports, or campus life.
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -24,17 +24,28 @@ Verify once with your official NIT email. Unlock your exclusive campus room. Con
 
 ---
 
+## The Problem We Solve (Campus Connect)
+
+Across India's **31 National Institutes of Technology**, students face the same questions every semester — *placement prep, internship referrals, off-campus projects, inter-NIT fests, sports trials, and hostel life* — yet conversations remain fragmented inside isolated WhatsApp groups and public social apps open to anyone.
+
+**NIT Commons** brings the entire verified NIT student community into one clean, private, campus-first platform where NITians can genuinely connect, share experiences, mentor juniors, and help each other effortlessly.
+
+---
+
 ## Overview
 
-**NITH Commons** combines three campus experiences into one private web platform accessible exclusively to verified NIT Hamirpur students:
+**NIT Commons** combines four campus experiences into one verified web platform accessible **strictly** to students with official emails from any of the **31 NITs in India**:
 
-1. **Campus Community & Anonymous Discussions** — Reddit-inspired feeds, categories, voting, and nested comments with optional anonymity (`Anonymous NITHian`).
-2. **Student Discovery & Friendship Management** — Username/interest-based discovery, friend requests, and **private contact labels** (*Bestie*, *Close Friends*, custom categories visible only to you).
-3. **Real-Time 1-to-1 Messaging** — Instant Socket.IO chat with typing indicators, online presence, delivery/read receipts, and unread badges.
+1. **Exclusive Campus Rooms (with Guest Invites)** — Every NIT gets a private campus room (e.g., *NIT Hamirpur Room* for `@nith.ac.in`). Native members can invite verified friends from other NITs as guests!
+2. **Inter-NIT Common Pools** — Pan-India spaces where all 31 NITs collaborate on *Fests*, *Sports*, *Placements*, *Internships*, *Hackathons*, *Academics*, *Confessions*, and *Travel & Meetups*.
+3. **Personal Friend Rooms** — Create private squad rooms (5–6 friends or up to 25) across **any** NITs for study groups, fest crews, or close circles.
+4. **Real-Time Messaging & Friend Labels** — Instant Socket.IO chat, typing indicators, online presence, read receipts, and private contact categories (*Bestie*, *Close Friends*, custom labels).
 
-> **Core Privacy Principle:** Institutional email verification strictly gates *who can join*, while other students only interact with the *pseudonymous identity* you choose to display. Real names, roll numbers, and emails are never publicly exposed or searchable.
+> **Strict Institutional Access:** Non-NIT emails (Gmail, Yahoo, Outlook, or spoofed domains like `fake.nith.ac.in@gmail.com`) are rejected across registration, email verification, and OTP resend endpoints. Unverified accounts cannot access any protected API.
 
-> **Disclaimer:** Independent student-built project. Not affiliated with, endorsed by, or an official service of NIT Hamirpur. Never commit real student data or production credentials to this repository.
+> **Core Privacy Principle:** Verification strictly proves *which NIT you belong to*. Public profiles never display your real name, roll number, or email — and even your NIT badge is **optional** (toggleable in Settings, and always stripped on anonymous posts!).
+
+> **Disclaimer:** Independent student-built project. Not affiliated with, endorsed by, or an official service of any NIT. Never commit real student data or production credentials to this repository.
 
 ---
 
@@ -61,7 +72,8 @@ Verify once with your official NIT email. Unlock your exclusive campus room. Con
 - **Socket.IO Messaging**: Authenticated WebSockets, server-verified room membership, persist-before-emit delivery, multi-tab online presence, typing indicators, read receipts, and REST fallback.
 - **Live Notifications**: Instant alerts for friend requests, acceptances, replies, comments, and moderation warnings.
 
-### Safety, Moderation & Administration
+### Safety, Community Voting & Moderation
+- **20% Room Vote-to-Remove + 3-Day Ban**: Inside any campus or personal room, members can vote to report/remove a disruptive guest **or** same-NIT member. Once **≥ 20%** of eligible room members vote to remove them, the user is **immediately removed, pending invites are cancelled, and they are banned from the room for 3 days** (after 3 days, a fresh invite is required to rejoin guest/personal rooms!).
 - **User Safety Controls**: Instant blocking (cancels friendships/requests and hides visibility) and reporting for posts, comments, users, and messages.
 - **Moderation Queue**: Role-protected dashboard for reviewing reports, removing violating content, issuing warnings, and suspending accounts with a full **audit log**.
 - **Admin Panel**: Platform metrics, user role management, and dynamic community creation.
