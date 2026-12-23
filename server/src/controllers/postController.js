@@ -37,6 +37,7 @@ export const getFeed = asyncHandler(async (req, res) => {
   const searchQuery = String(req.query.q || '').trim();
 
   const blockedIds = (req.user?.blockedUsers || []).map(String);
+  const myInstituteCode = req.user?.instituteCode || null;
   const filter = { status: 'active' };
 
   if (blockedIds.length) {
@@ -44,7 +45,7 @@ export const getFeed = asyncHandler(async (req, res) => {
   }
 
   if (categorySlug) {
-    const community = await Community.findOne({ slug: categorySlug }).select('_id').lean();
+    const community = await Community.findOne({ slug: categorySlug }).lean();
     if (!community) {
       return res.json({
         success: true,
@@ -52,7 +53,27 @@ export const getFeed = asyncHandler(async (req, res) => {
         pagination: { page, limit, total: 0, hasMore: false },
       });
     }
+    // Strictly block students from viewing another NIT's private campus room!
+    if (community.scope === 'campus' && community.allowedInstituteCode !== myInstituteCode) {
+      throw new AppError(
+        `This private room is exclusively for verified ${community.allowedInstituteCode} students.`,
+        403,
+        'CAMPUS_ONLY'
+      );
+    }
     filter.categoryId = community._id;
+  } else {
+    // Global feed shows ALL common inter-NIT pools + ONLY the student's own campus room
+    const allowedCommunities = await Community.find({
+      isActive: true,
+      $or: [
+        { scope: { $ne: 'campus' } },
+        ...(myInstituteCode ? [{ allowedInstituteCode: myInstituteCode }] : []),
+      ],
+    })
+      .select('_id')
+      .lean();
+    filter.categoryId = { $in: allowedCommunities.map((c) => c._id) };
   }
 
   if (searchQuery) {
@@ -95,8 +116,8 @@ export const getFeed = asyncHandler(async (req, res) => {
       .sort(sort)
       .skip(skip)
       .limit(limit)
-      .populate('authorId', 'username displayName avatar isEmailVerified role')
-      .populate('categoryId', 'name slug icon color')
+      .populate('authorId', 'username displayName avatar isEmailVerified role instituteCode instituteName privacySettings')
+      .populate('categoryId', 'name slug icon color scope allowedInstituteCode')
       .lean(),
     Post.countDocuments(filter),
   ]);
@@ -117,6 +138,15 @@ export const createPost = asyncHandler(async (req, res) => {
     throw new AppError('Selected community does not exist.', 404, 'COMMUNITY_NOT_FOUND');
   }
 
+  // Strictly block posting into another NIT's private room
+  if (community.scope === 'campus' && community.allowedInstituteCode !== req.user.instituteCode) {
+    throw new AppError(
+      `Only verified ${community.allowedInstituteCode} students can post in ${community.name}.`,
+      403,
+      'CAMPUS_ONLY'
+    );
+  }
+
   const post = await Post.create({
     authorId: req.user._id,
     title,
@@ -128,8 +158,8 @@ export const createPost = asyncHandler(async (req, res) => {
   await Community.findByIdAndUpdate(community._id, { $inc: { postsCount: 1 } });
 
   const populated = await Post.findById(post._id)
-    .populate('authorId', 'username displayName avatar isEmailVerified role')
-    .populate('categoryId', 'name slug icon color')
+    .populate('authorId', 'username displayName avatar isEmailVerified role instituteCode instituteName privacySettings')
+    .populate('categoryId', 'name slug icon color scope allowedInstituteCode')
     .lean();
 
   res.status(201).json({
@@ -140,12 +170,23 @@ export const createPost = asyncHandler(async (req, res) => {
 
 export const getPostById = asyncHandler(async (req, res) => {
   const post = await Post.findOne({ _id: req.params.id, status: 'active' })
-    .populate('authorId', 'username displayName avatar isEmailVerified role')
-    .populate('categoryId', 'name slug icon color')
+    .populate('authorId', 'username displayName avatar isEmailVerified role instituteCode instituteName privacySettings')
+    .populate('categoryId', 'name slug icon color scope allowedInstituteCode')
     .lean();
 
   if (!post) {
     throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  if (
+    post.categoryId?.scope === 'campus' &&
+    post.categoryId.allowedInstituteCode !== req.user?.instituteCode
+  ) {
+    throw new AppError(
+      `This discussion is private to verified ${post.categoryId.allowedInstituteCode} students.`,
+      403,
+      'CAMPUS_ONLY'
+    );
   }
 
   const [serialized] = await hydratePosts([post], req.user);
@@ -261,18 +302,29 @@ export const toggleSavePost = asyncHandler(async (req, res) => {
   res.json({ success: true, isSaved });
 });
 
-export const getTrendingTopics = asyncHandler(async (_req, res) => {
+export const getTrendingTopics = asyncHandler(async (req, res) => {
+  const myInstituteCode = req.user?.instituteCode || null;
+  const visibleCommunities = await Community.find({
+    isActive: true,
+    $or: [
+      { scope: { $ne: 'campus' } },
+      ...(myInstituteCode ? [{ allowedInstituteCode: myInstituteCode }] : []),
+    ],
+  })
+    .select('_id')
+    .lean();
+
   const [topPosts, topCommunities] = await Promise.all([
-    Post.find({ status: 'active' })
+    Post.find({ status: 'active', categoryId: { $in: visibleCommunities.map((c) => c._id) } })
       .sort({ score: -1, commentsCount: -1, createdAt: -1 })
       .limit(5)
-      .populate('categoryId', 'name slug color')
+      .populate('categoryId', 'name slug color scope')
       .select('title score commentsCount categoryId createdAt')
       .lean(),
-    Community.find({ isActive: true })
+    Community.find({ isActive: true, scope: { $ne: 'campus' } })
       .sort({ postsCount: -1 })
       .limit(6)
-      .select('name slug icon color postsCount')
+      .select('name slug icon color scope postsCount')
       .lean(),
   ]);
 

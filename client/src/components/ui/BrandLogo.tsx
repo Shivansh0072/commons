@@ -14,7 +14,7 @@ export function BrandLogo({
   return (
     <img
       src="/logo.jpg"
-      alt="NITH Commons"
+      alt="NIT Commons"
       className={`${dims} rounded-[22%] object-cover bg-white ring-1 ring-black/[0.08] dark:ring-white/[0.14] shadow-sm shrink-0 ${className}`}
     />
   );

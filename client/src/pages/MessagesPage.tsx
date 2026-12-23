@@ -322,7 +322,7 @@ export function MessagesPage() {
                   <LoadingSpinner />
                 ) : messages.length === 0 ? (
                   <p className="text-center text-xs text-slate-400 py-10">
-                    Say hi to @{activeConvo.participant.username}! Messages are private within NITH Commons (not E2EE).
+                    Say hi to @{activeConvo.participant.username}! Messages are private within NIT Commons (not E2EE).
                   </p>
                 ) : (
                   messages.map((m) => {

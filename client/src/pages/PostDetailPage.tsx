@@ -107,7 +107,7 @@ export function PostDetailPage() {
                     className="rounded accent-violet-500"
                   />
                   <Ghost className="w-3.5 h-3.5 text-violet-400" />
-                  Comment as Anonymous NITHian
+                  Comment as Anonymous NITian
                 </label>
                 <button type="submit" disabled={submitting} className="btn-primary py-2 px-4 text-xs">
                   {submitting ? 'Posting...' : 'Post Comment'}

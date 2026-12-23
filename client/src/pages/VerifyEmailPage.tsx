@@ -62,7 +62,7 @@ export function VerifyEmailPage() {
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Verify your email</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Enter the 6-digit code sent to your @nith.ac.in inbox
+            Enter the 6-digit code sent to your NIT institutional inbox
           </p>
         </div>
 
@@ -88,7 +88,7 @@ export function VerifyEmailPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@nith.ac.in"
+              placeholder="you@nit-domain.ac.in"
               className="input-field"
               required
             />

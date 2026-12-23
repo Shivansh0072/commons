@@ -18,7 +18,24 @@ import { authLimiter, contentLimiter } from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
 import * as schemas from '../validators/schemas.js';
 
+import { NIT_INSTITUTES } from '../utils/nitDirectory.js';
+
 const router = Router();
+
+// --- Supported NIT Institutes (Public Reference) ---
+router.get('/institutes', (_req, res) => {
+  res.json({
+    success: true,
+    institutes: NIT_INSTITUTES.map(({ code, name, slug, state, domains, color }) => ({
+      code,
+      name,
+      slug,
+      state,
+      domains,
+      color,
+    })),
+  });
+});
 
 // --- Auth ---
 router.post('/auth/register', authLimiter, validateBody(schemas.registerSchema), authCtrl.register);

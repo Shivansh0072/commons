@@ -103,7 +103,7 @@ export const searchUsers = asyncHandler(async (req, res) => {
   const [users, total] = await Promise.all([
     User.find(filter)
       .select(
-        'username displayName avatar bio department academicYear pronouns interests isEmailVerified role privacySettings createdAt'
+        'username displayName avatar bio department academicYear pronouns interests instituteCode instituteName isEmailVerified role privacySettings createdAt'
       )
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -202,7 +202,7 @@ export const getFriendSuggestions = asyncHandler(async (req, res) => {
     blockedUsers: { $ne: req.user._id },
   })
     .select(
-      'username displayName avatar bio department academicYear pronouns interests isEmailVerified role privacySettings createdAt'
+      'username displayName avatar bio department academicYear pronouns interests instituteCode instituteName isEmailVerified role privacySettings createdAt'
     )
     .limit(40)
     .lean();
@@ -283,8 +283,8 @@ export const getPublicProfileByUsername = asyncHandler(async (req, res) => {
     })
       .sort({ createdAt: -1 })
       .limit(15)
-      .populate('authorId', 'username displayName avatar isEmailVerified role')
-      .populate('categoryId', 'name slug icon color')
+      .populate('authorId', 'username displayName avatar isEmailVerified role instituteCode instituteName privacySettings')
+      .populate('categoryId', 'name slug icon color scope allowedInstituteCode')
       .lean();
 
     const postIds = rawPosts.map((p) => p._id);

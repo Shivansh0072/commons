@@ -28,10 +28,11 @@ export function CreatePostForm({
     api
       .get<{ communities: Community[] }>('/communities')
       .then(({ data }) => {
-        setCommunities(data.communities);
+        const accessible = (data.communities || []).filter((c) => c.canAccess !== false);
+        setCommunities(accessible);
         const preferred = defaultCategorySlug
-          ? data.communities.find((c) => c.slug === defaultCategorySlug)
-          : data.communities.find((c) => c.slug === 'general-discussion') || data.communities[0];
+          ? accessible.find((c) => c.slug === defaultCategorySlug)
+          : accessible.find((c) => c.slug === 'general-discussion') || accessible[0];
         if (preferred) setCategoryId(preferred.id);
       })
       .catch(() => {});
@@ -96,7 +97,7 @@ export function CreatePostForm({
         >
           <Ghost className="w-5 h-5 shrink-0" />
           <div className="min-w-0">
-            <p className="text-xs font-semibold truncate">Anonymous NITHian</p>
+            <p className="text-xs font-semibold truncate">Anonymous NITian</p>
             <p className="text-[10px] opacity-75">Hidden from peers</p>
           </div>
         </button>
@@ -112,11 +113,24 @@ export function CreatePostForm({
           className="input-field"
           required
         >
-          {communities.map((c) => (
-            <option key={c.id} value={c.id} className="bg-slate-900 text-white">
-              {c.name}
-            </option>
-          ))}
+          <optgroup label="Your Campus Room (Private)" className="bg-slate-900 text-white">
+            {communities
+              .filter((c) => c.scope === 'campus')
+              .map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+                  {c.name}
+                </option>
+              ))}
+          </optgroup>
+          <optgroup label="Inter-NIT Common Pools (All 31 NITs)" className="bg-slate-900 text-white">
+            {communities
+              .filter((c) => c.scope !== 'campus')
+              .map((c) => (
+                <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+                  {c.name}
+                </option>
+              ))}
+          </optgroup>
         </select>
       </div>
 

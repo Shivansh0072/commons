@@ -1,19 +1,46 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { api, extractErrorMessage } from '../services/api';
-import { BrandLogo } from '../components/ui/BrandLogo';
 import { AmbientMotionBg } from '../components/ui/AmbientMotionBg';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { useToast } from '../context/ToastContext';
+
+interface NitInstitute {
+  code: string;
+  name: string;
+  state: string;
+  domains: string[];
+}
 
 export function RegisterPage() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [institutes, setInstitutes] = useState<NitInstitute[]>([]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    api
+      .get<{ institutes: NitInstitute[] }>('/institutes')
+      .then(({ data }) => setInstitutes(data.institutes || []))
+      .catch(() => {});
+  }, []);
+
+  // Instant friendly detection of which NIT the typed email belongs to
+  const detectedNit = useMemo(() => {
+    const parts = email.trim().toLowerCase().split('@');
+    if (parts.length !== 2 || !parts[1]) return null;
+    const domain = parts[1];
+    return (
+      institutes.find((inst) =>
+        inst.domains.some((d) => domain === d || domain.endsWith(`.${d}`))
+      ) || null
+    );
+  }, [email, institutes]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,15 +51,15 @@ export function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      const { data } = await api.post<{ email: string; message: string; devOtpPreview?: string }>(
-        '/auth/register',
-        { email, password, confirmPassword }
-      );
+      const { data } = await api.post<{
+        email: string;
+        message: string;
+        instituteName?: string;
+        devOtpPreview?: string;
+      }>('/auth/register', { email, password, confirmPassword });
       toast({
-        title: 'Verification code sent!',
-        description: data.devOtpPreview
-          ? `Dev mode OTP: ${data.devOtpPreview}`
-          : data.message,
+        title: `Verification code sent${data.instituteName ? ` (${data.instituteName})` : ''}!`,
+        description: data.devOtpPreview ? `Dev mode OTP: ${data.devOtpPreview}` : data.message,
         variant: 'success',
       });
       navigate('/verify-email', {
@@ -53,36 +80,44 @@ export function RegisterPage() {
           <Link to="/" className="inline-flex items-center justify-center mb-2">
             <BrandLogo size="lg" />
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight">Join NITH Commons</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Join NIT Commons</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Verify with your official <span className="font-semibold text-brand-500">@nith.ac.in</span> email
+            Verify with your official email from any of the{' '}
+            <span className="font-semibold text-sky-600 dark:text-sky-400">31 NITs</span> in India
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           {error && (
-            <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 dark:text-rose-300 text-xs p-3">
+            <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs p-3">
               {error}
             </div>
           )}
 
           <div>
             <label className="block text-xs font-medium mb-1.5 text-slate-600 dark:text-slate-300">
-              Institutional Email
+              NIT Institutional Email
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="yourid@nith.ac.in"
+              placeholder="e.g. you@nith.ac.in / you@nitt.edu / you@nitk.edu.in"
               className="input-field"
               required
               autoFocus
             />
-            <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              Used strictly for verification — never shown publicly.
-            </p>
+            {detectedNit ? (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1 font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Detected: {detectedNit.name} ({detectedNit.code}) — unlocks your private campus room!
+              </p>
+            ) : (
+              <p className="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                Strictly for verification — your email is never shown publicly.
+              </p>
+            )}
           </div>
 
           <div>
@@ -122,7 +157,7 @@ export function RegisterPage() {
 
         <p className="text-center text-sm text-slate-500">
           Already verified?{' '}
-          <Link to="/login" className="text-brand-500 font-semibold hover:underline">
+          <Link to="/login" className="text-sky-600 dark:text-sky-400 font-semibold hover:underline">
             Log in
           </Link>
         </p>

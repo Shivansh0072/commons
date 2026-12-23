@@ -1,28 +1,16 @@
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import { resolveNitFromEmail } from './nitDirectory.js';
 
 /**
- * Strictly validates that an email address belongs to the approved institutional domain.
+ * Strictly validates that an email address belongs to one of the 31 official NIT
+ * institutional domains in India (exact domain or subdomain match).
  *
- * Why NOT use `email.includes('nith.ac.in')`?
- * Because attackers could bypass it with `fake.nith.ac.in@gmail.com` or
- * `attacker@nith.ac.in.evil.com`! Splitting on `@` and requiring exact domain
- * equality prevents that entire class of spoofing.
+ * Rejects spoofing like `fake.nith.ac.in@gmail.com` or `attacker@nith.ac.in.evil.com`.
  */
-export function isAllowedInstitutionalEmail(email, allowedDomain = env.ALLOWED_EMAIL_DOMAIN) {
-  if (typeof email !== 'string') return false;
-  const normalized = email.trim().toLowerCase();
-  const parts = normalized.split('@');
-  if (parts.length !== 2) return false;
-
-  const [localPart, domainPart] = parts;
-  if (!localPart || !domainPart) return false;
-
-  // Reject whitespace or unusual characters in local part
-  if (!/^[a-z0-9._%+-]+$/i.test(localPart)) return false;
-
-  return domainPart === allowedDomain.trim().toLowerCase();
+export function isAllowedInstitutionalEmail(email) {
+  return Boolean(resolveNitFromEmail(email));
 }
 
 export function generateOtp(digits = 6) {
@@ -59,7 +47,6 @@ export async function sendEmail({ to, subject, text, html }) {
   const transporter = getTransporter();
 
   if (!transporter) {
-    // Dev-friendly fallback so learners can test email verification immediately without SMTP setup
     console.log('\n================ [DEV EMAIL PREVIEW] ================');
     console.log(`To:      ${to}`);
     console.log(`Subject: ${subject}`);
@@ -79,10 +66,10 @@ export async function sendEmail({ to, subject, text, html }) {
   return { delivered: true, mode: 'smtp' };
 }
 
-export async function sendVerificationOtpEmail(email, otp) {
-  const subject = 'Verify your NITH Commons account';
+export async function sendVerificationOtpEmail(email, otp, instituteName = 'your NIT') {
+  const subject = 'Verify your NIT Commons account';
   const text = [
-    'Welcome to NITH Commons!',
+    `Welcome to NIT Commons (${instituteName})!`,
     '',
     `Your verification code is: ${otp}`,
     '',
@@ -91,13 +78,13 @@ export async function sendVerificationOtpEmail(email, otp) {
   ].join('\n');
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #0f172a; color: #f8fafc; border-radius: 12px;">
-      <h2 style="margin: 0 0 8px; color: #818cf8;">NITH Commons</h2>
-      <p style="color: #cbd5e1; margin: 0 0 20px;">Verify your institutional email to finish setting up your pseudonymous campus profile.</p>
-      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; text-align: center; letter-spacing: 8px; font-size: 28px; font-weight: bold; color: #ffffff;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; background: #F8FAFC; color: #0F172A; border-radius: 16px; border: 1px solid #E2E8F0;">
+      <h2 style="margin: 0 0 6px; color: #0F172A;">NIT Commons</h2>
+      <p style="color: #475569; margin: 0 0 20px; font-size: 14px;">Verify your <strong>${instituteName}</strong> email to join the inter-NIT network and your private campus room.</p>
+      <div style="background: linear-gradient(95deg, #2563EB, #0EA5E9, #10B981); border-radius: 12px; padding: 18px; text-align: center; letter-spacing: 8px; font-size: 30px; font-weight: bold; color: #ffffff;">
         ${otp}
       </div>
-      <p style="color: #94a3b8; font-size: 13px; margin-top: 20px;">This code expires in 15 minutes. Never share this code with anyone.</p>
+      <p style="color: #64748B; font-size: 12px; margin-top: 20px;">This code expires in 15 minutes. Never share this code with anyone.</p>
     </div>
   `;
 
@@ -105,9 +92,9 @@ export async function sendVerificationOtpEmail(email, otp) {
 }
 
 export async function sendPasswordResetOtpEmail(email, otp) {
-  const subject = 'Reset your NITH Commons password';
+  const subject = 'Reset your NIT Commons password';
   const text = [
-    'We received a request to reset your NITH Commons password.',
+    'We received a request to reset your NIT Commons password.',
     '',
     `Your password reset code is: ${otp}`,
     '',
@@ -116,13 +103,13 @@ export async function sendPasswordResetOtpEmail(email, otp) {
   ].join('\n');
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #0f172a; color: #f8fafc; border-radius: 12px;">
-      <h2 style="margin: 0 0 8px; color: #818cf8;">Password Reset</h2>
-      <p style="color: #cbd5e1; margin: 0 0 20px;">Use the code below to reset your NITH Commons password:</p>
-      <div style="background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; text-align: center; letter-spacing: 8px; font-size: 28px; font-weight: bold; color: #ffffff;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; background: #F8FAFC; color: #0F172A; border-radius: 16px; border: 1px solid #E2E8F0;">
+      <h2 style="margin: 0 0 6px; color: #0F172A;">Password Reset</h2>
+      <p style="color: #475569; margin: 0 0 20px; font-size: 14px;">Use the code below to reset your NIT Commons password:</p>
+      <div style="background: linear-gradient(95deg, #2563EB, #0EA5E9, #10B981); border-radius: 12px; padding: 18px; text-align: center; letter-spacing: 8px; font-size: 30px; font-weight: bold; color: #ffffff;">
         ${otp}
       </div>
-      <p style="color: #94a3b8; font-size: 13px; margin-top: 20px;">This code expires in 15 minutes.</p>
+      <p style="color: #64748B; font-size: 12px; margin-top: 20px;">This code expires in 15 minutes.</p>
     </div>
   `;
 

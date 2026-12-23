@@ -3,20 +3,49 @@ import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { Community } from './models/Community.js';
+import { User } from './models/User.js';
 import { initSocketServer } from './sockets/socketServer.js';
 import { DEFAULT_COMMUNITIES } from './utils/constants.js';
+import { buildCampusCommunities, resolveNitFromEmail } from './utils/nitDirectory.js';
 
-async function ensureDefaultCommunities() {
-  const count = await Community.countDocuments();
-  if (count === 0) {
-    await Community.insertMany(DEFAULT_COMMUNITIES);
-    console.log(`[Seed] Created ${DEFAULT_COMMUNITIES.length} default campus communities.`);
+async function ensureDefaultCommunitiesAndBackfill() {
+  // 1. Upsert all common inter-NIT pools
+  for (const data of DEFAULT_COMMUNITIES) {
+    await Community.findOneAndUpdate(
+      { slug: data.slug },
+      { $setOnInsert: data, $set: { scope: 'common', allowedInstituteCode: null } },
+      { upsert: true }
+    );
   }
+
+  // 2. Upsert all 31 exclusive NIT campus rooms
+  const campusRooms = buildCampusCommunities();
+  for (const room of campusRooms) {
+    await Community.findOneAndUpdate(
+      { slug: room.slug },
+      { $setOnInsert: room },
+      { upsert: true }
+    );
+  }
+
+  // 3. Backfill verified instituteCode & instituteName for any legacy users
+  const missingInst = await User.find({
+    $or: [{ instituteCode: { $exists: false } }, { instituteCode: null }, { instituteCode: '' }],
+  }).select('_id email');
+  for (const u of missingInst) {
+    const inst = resolveNitFromEmail(u.email);
+    if (inst) {
+      await User.findByIdAndUpdate(u._id, {
+        $set: { instituteCode: inst.code, instituteName: inst.name },
+      });
+    }
+  }
+  console.log(`[Seed] Synced ${DEFAULT_COMMUNITIES.length} common pools + ${campusRooms.length} exclusive NIT campus rooms.`);
 }
 
 async function startServer() {
   await connectDB();
-  await ensureDefaultCommunities();
+  await ensureDefaultCommunitiesAndBackfill();
 
   const app = createApp();
   const httpServer = http.createServer(app);
@@ -25,7 +54,7 @@ async function startServer() {
   httpServer.listen(env.PORT, () => {
     console.log(`
   ╔════════════════════════════════════════════════════════╗
-  ║   NITH Commons API & Socket.IO Server                  ║
+  ║   NIT Commons API & Socket.IO Server (31 NITs)         ║
   ║   Mode:   ${env.NODE_ENV.padEnd(44)} ║
   ║   URL:    http://localhost:${String(env.PORT).padEnd(28)} ║
   ║   Health: http://localhost:${String(env.PORT).padEnd(10)}/api/health        ║

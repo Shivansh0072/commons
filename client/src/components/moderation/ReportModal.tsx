@@ -29,7 +29,7 @@ export function ReportModal({
       await api.post('/reports', { targetType, targetId, reason, description });
       toast({
         title: 'Report submitted',
-        description: 'Thank you for helping keep NITH Commons safe.',
+        description: 'Thank you for helping keep NIT Commons safe.',
         variant: 'success',
       });
       setDescription('');

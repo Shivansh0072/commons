@@ -8,8 +8,16 @@ import { createNotification } from '../utils/relations.js';
 
 export const getCommentsByPost = asyncHandler(async (req, res) => {
   const postId = req.params.id;
-  const post = await Post.exists({ _id: postId, status: 'active' });
+  const post = await Post.findOne({ _id: postId, status: 'active' })
+    .populate('categoryId', 'scope allowedInstituteCode')
+    .lean();
   if (!post) throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
+  if (
+    post.categoryId?.scope === 'campus' &&
+    post.categoryId.allowedInstituteCode !== req.user.instituteCode
+  ) {
+    throw new AppError('Private campus room access required.', 403, 'CAMPUS_ONLY');
+  }
 
   const rawComments = await Comment.find({ postId })
     .sort({ createdAt: 1 })
@@ -52,8 +60,17 @@ export const createComment = asyncHandler(async (req, res) => {
   const postId = req.params.id;
   const { content, parentCommentId, isAnonymous } = req.body;
 
-  const post = await Post.findOne({ _id: postId, status: 'active' });
+  const post = await Post.findOne({ _id: postId, status: 'active' }).populate(
+    'categoryId',
+    'scope allowedInstituteCode'
+  );
   if (!post) throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
+  if (
+    post.categoryId?.scope === 'campus' &&
+    post.categoryId.allowedInstituteCode !== req.user.instituteCode
+  ) {
+    throw new AppError('Only students of this NIT can comment in this private room.', 403, 'CAMPUS_ONLY');
+  }
 
   let depth = 0;
   let parentComment = null;
@@ -79,7 +96,7 @@ export const createComment = asyncHandler(async (req, res) => {
   await post.save();
 
   // Notify post author or parent comment author (respecting anonymous sender!)
-  const senderLabel = isAnonymous ? 'Anonymous NITHian' : `@${req.user.username}`;
+  const senderLabel = isAnonymous ? 'Anonymous NITian' : `@${req.user.username}`;
   const senderPreview = isAnonymous
     ? null
     : {

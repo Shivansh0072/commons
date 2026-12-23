@@ -125,6 +125,12 @@ export function ProfilePage() {
                     @{profile.username}
                     {profile.pronouns ? ` • ${profile.pronouns}` : ''}
                   </p>
+                  {profile.instituteName && (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                      <span className="font-mono font-semibold">{profile.instituteCode}</span>
+                      <span>· {profile.instituteName}</span>
+                    </span>
+                  )}
                   {(profile.department || profile.academicYear) && (
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {[profile.department, profile.academicYear].filter(Boolean).join(' • ')}

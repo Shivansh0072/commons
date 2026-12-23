@@ -33,6 +33,7 @@ export function SettingsPage() {
       showActivity: true,
       showPronouns: true,
       showDepartment: true,
+      showInstitute: true,
       showReadReceipts: true,
     }
   );
@@ -87,6 +88,7 @@ export function SettingsPage() {
     { key: 'allowMessagesFromNonFriends', label: 'Allow messages from non-friends', desc: 'Otherwise only friends can DM you.' },
     { key: 'showOnlineStatus', label: 'Show online status', desc: 'Display a live green dot when you are active.' },
     { key: 'showReadReceipts', label: 'Show read receipts', desc: 'Let friends see double-check read ticks.' },
+    { key: 'showInstitute', label: 'Show my NIT institute badge', desc: 'Display which NIT you belong to on your public profile and public posts.' },
     { key: 'showDepartment', label: 'Show department & year', desc: 'Display optional academic info publicly.' },
     { key: 'showPronouns', label: 'Show pronouns', desc: 'Display your self-selected pronouns on profile.' },
   ];

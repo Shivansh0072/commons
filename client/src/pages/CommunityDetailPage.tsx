@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
-import { api } from '../services/api';
+import { ArrowLeft, Globe, Lock, Plus } from 'lucide-react';
+import { api, extractErrorMessage } from '../services/api';
 import type { Community, Post } from '../types';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CreatePostModal } from '../components/posts/CreatePostModal';
@@ -12,12 +12,14 @@ export function CommunityDetailPage() {
   const { slug } = useParams();
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [lockedMessage, setLockedMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
+    setLockedMessage('');
     Promise.all([
       api.get(`/communities/${slug}`),
       api.get(`/posts?category=${encodeURIComponent(slug)}&limit=25`),
@@ -25,6 +27,10 @@ export function CommunityDetailPage() {
       .then(([commRes, postsRes]) => {
         setCommunity(commRes.data.community);
         setPosts(postsRes.data.posts || []);
+      })
+      .catch((err) => {
+        setCommunity(null);
+        setLockedMessage(extractErrorMessage(err, 'This room is restricted or unavailable.'));
       })
       .finally(() => setLoading(false));
   }, [slug]);
@@ -34,25 +40,44 @@ export function CommunityDetailPage() {
       <div className="space-y-4">
         <Link
           to="/communities"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-brand-500"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-sky-600 dark:hover:text-sky-400"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> All communities
+          <ArrowLeft className="w-3.5 h-3.5" /> All rooms & pools
         </Link>
 
         {loading ? (
           <LoadingSpinner />
+        ) : lockedMessage ? (
+          <EmptyState
+            icon={Lock}
+            title="Exclusive campus room"
+            description={lockedMessage}
+            action={
+              <Link to="/communities" className="btn-primary">
+                Browse Your Rooms
+              </Link>
+            }
+          />
         ) : !community ? (
-          <EmptyState icon={Plus} title="Community not found" description="This category may not exist." />
+          <EmptyState icon={Plus} title="Room not found" description="This category may not exist." />
         ) : (
           <>
             <div className="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span
-                  className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
-                  style={{ backgroundColor: `${community.color}22`, color: community.color }}
-                >
-                  {community.postsCount} discussions
-                </span>
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {community.scope === 'campus' ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/20">
+                      <Lock className="w-3 h-3" /> {community.allowedInstituteCode} ONLY
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      <Globe className="w-3 h-3" /> All 31 NITs
+                    </span>
+                  )}
+                  <span className="text-xs text-slate-400">
+                    {community.postsCount} discussions
+                  </span>
+                </div>
                 <h1 className="text-2xl font-bold tracking-tight">{community.name}</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{community.description}</p>
               </div>
@@ -65,7 +90,7 @@ export function CommunityDetailPage() {
               <EmptyState
                 icon={Plus}
                 title={`No posts in ${community.name} yet`}
-                description="Start the very first discussion in this community."
+                description="Start the very first discussion here."
                 action={
                   <button onClick={() => setCreateOpen(true)} className="btn-primary">
                     Write First Post

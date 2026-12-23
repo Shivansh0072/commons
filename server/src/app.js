@@ -50,7 +50,7 @@ export function createApp() {
     const io = app.get('io');
     res.status(dbStatus === 'connected' ? 200 : 503).json({
       success: dbStatus === 'connected',
-      service: 'nith-commons-api',
+      service: 'nit-commons-api',
       environment: env.NODE_ENV,
       db: dbStatus,
       activeSockets: getActiveSocketCount(io),

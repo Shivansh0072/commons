@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./client/public/logo.jpg" alt="NITH Commons Logo" width="110" style="border-radius: 50%;" />
+<img src="./client/public/logo.jpg" alt="NIT Commons Logo" width="110" style="border-radius: 22%;" />
 
-# NITH Commons
+# NIT Commons
 
-**A Private, Pseudonymous Social Network for Verified NIT Hamirpur Students**
+**A Private, Pseudonymous Inter-NIT Social Network for Verified Students Across All 31 NITs in India**
 
-Verify once with `@nith.ac.in`. Connect by username. Speak freely. Chat in real time.
+Verify once with your official NIT email. Unlock your exclusive campus room. Connect in pan-India pools for fests, sports, placements & real-time chat.
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -40,8 +40,11 @@ Verify once with `@nith.ac.in`. Connect by username. Speak freely. Chat in real 
 
 ## Key Features
 
-### Identity & Security
-- **Strict Institutional Email Gate**: Exact domain validation (`@nith.ac.in`), rejecting spoofed addresses such as `fake.nith.ac.in@gmail.com` or `user@nith.ac.in.evil.com`.
+### Identity & Multi-NIT Architecture
+- **All 31 NIT Domains Supported**: Automatic institute detection & strict exact/subdomain verification across every NIT in India ([nitDirectory.js](./server/src/utils/nitDirectory.js)). Rejects spoofs like `fake.nith.ac.in@gmail.com`.
+- **Exclusive Campus Rooms**: Each NIT gets a private campus room (e.g. **NIT Hamirpur Room** only for verified `@nith.ac.in` students) strictly enforced on the backend (`403 CAMPUS_ONLY`).
+- **Inter-NIT Common Pools**: Open pools where verified students from all 31 NITs connect — *Inter-NIT Fests*, *Inter-NIT Sports*, *Placements*, *Internships*, *Technology & Hackathons*, *Academics*, *Confessions*, *Travel & Meetups*, and more.
+- **Optional NIT Institute Badge**: Students choose in **Settings → Privacy** whether to display their verified NIT badge on their public profile and public posts (always hidden on anonymous posts!).
 - **Strong Authentication**: `Argon2id` password hashing, 6-digit OTP email verification, password reset flow, login lockout after repeated failures, `HttpOnly` cookie sessions with `Bearer` token fallback.
 - **Privacy Firewall**: Dedicated serializers ([privacy.js](./server/src/utils/privacy.js)) strip `email`, `passwordHash`, and anonymous `authorId` from every public API response.
 - **Abuse Protection**: `Helmet` security headers, custom NoSQL injection sanitizer, `Zod` input validation, and campus-NAT-friendly rate limiting.

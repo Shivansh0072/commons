@@ -25,7 +25,7 @@ export const registerSchema = z
       .toLowerCase()
       .email('Please enter a valid email address')
       .refine((e) => isAllowedInstitutionalEmail(e), {
-        message: 'Only verified @nith.ac.in institutional email addresses are allowed.',
+        message: 'Please use an official institutional email from one of the 31 NITs in India.',
       }),
     password: passwordSchema,
     confirmPassword: z.string(),
@@ -98,6 +98,7 @@ export const updatePrivacySchema = z.object({
   showActivity: z.boolean().optional(),
   showPronouns: z.boolean().optional(),
   showDepartment: z.boolean().optional(),
+  showInstitute: z.boolean().optional(),
   showReadReceipts: z.boolean().optional(),
 });
 

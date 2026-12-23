@@ -24,6 +24,8 @@ export function serializePrivateUser(user) {
     pronouns: user.pronouns || '',
     interests: user.interests || [],
     role: user.role,
+    instituteCode: user.instituteCode || null,
+    instituteName: user.instituteName || '',
     accountStatus: user.accountStatus,
     suspensionReason: user.suspensionReason || '',
     suspendedUntil: user.suspendedUntil || null,
@@ -38,6 +40,7 @@ export function serializePrivateUser(user) {
       showActivity: user.privacySettings?.showActivity ?? true,
       showPronouns: user.privacySettings?.showPronouns ?? true,
       showDepartment: user.privacySettings?.showDepartment ?? true,
+      showInstitute: user.privacySettings?.showInstitute ?? true,
       showReadReceipts: user.privacySettings?.showReadReceipts ?? true,
     },
     savedPosts: (user.savedPosts || []).map((id) => String(id)),
@@ -51,16 +54,19 @@ export function serializePublicUser(user, { isFriend = false, isSelf = false } =
   const privacy = user.privacySettings || {};
   const canSeeDepartment = isSelf || privacy.showDepartment !== false;
   const canSeePronouns = isSelf || privacy.showPronouns !== false;
+  const canSeeInstitute = isSelf || privacy.showInstitute !== false;
 
   return {
     id: String(user._id),
     username: user.username || 'new_student',
-    displayName: user.displayName || user.username || 'NITH Student',
+    displayName: user.displayName || user.username || 'NIT Student',
     avatar: user.avatar || '',
     bio: user.bio || '',
     department: canSeeDepartment ? user.department || '' : '',
     academicYear: canSeeDepartment ? user.academicYear || '' : '',
     pronouns: canSeePronouns ? user.pronouns || '' : '',
+    instituteCode: canSeeInstitute ? user.instituteCode || '' : '',
+    instituteName: canSeeInstitute ? user.instituteName || '' : '',
     interests: user.interests || [],
     isVerified: Boolean(user.isEmailVerified),
     role: user.role === 'moderator' || user.role === 'admin' ? user.role : 'student',
@@ -84,9 +90,11 @@ export function serializePost(post, { currentUserId = null, userVote = 0, isSave
     ? {
         isAnonymous: true,
         username: null,
-        displayName: 'Anonymous NITHian',
+        displayName: 'Anonymous NITian',
         avatar: '',
         isVerified: true,
+        instituteCode: '',
+        instituteName: '',
       }
     : {
         isAnonymous: false,
@@ -95,6 +103,14 @@ export function serializePost(post, { currentUserId = null, userVote = 0, isSave
         displayName: authorDoc?.displayName || authorDoc?.username || 'Deleted User',
         avatar: authorDoc?.avatar || '',
         isVerified: Boolean(authorDoc?.isEmailVerified),
+        instituteCode:
+          authorDoc?.privacySettings?.showInstitute !== false
+            ? authorDoc?.instituteCode || ''
+            : '',
+        instituteName:
+          authorDoc?.privacySettings?.showInstitute !== false
+            ? authorDoc?.instituteName || ''
+            : '',
         role: authorDoc?.role === 'moderator' || authorDoc?.role === 'admin' ? authorDoc.role : 'student',
       };
 
@@ -106,6 +122,8 @@ export function serializePost(post, { currentUserId = null, userVote = 0, isSave
           slug: post.categoryId.slug,
           icon: post.categoryId.icon,
           color: post.categoryId.color,
+          scope: post.categoryId.scope || 'common',
+          allowedInstituteCode: post.categoryId.allowedInstituteCode || null,
         }
       : { id: String(post.categoryId) };
 
@@ -142,7 +160,7 @@ export function serializeComment(comment, { currentUserId = null, userVote = 0 }
       ? {
           isAnonymous: true,
           username: null,
-          displayName: isRemoved ? '[Removed]' : 'Anonymous NITHian',
+          displayName: isRemoved ? '[Removed]' : 'Anonymous NITian',
           avatar: '',
           isVerified: !isRemoved,
         }

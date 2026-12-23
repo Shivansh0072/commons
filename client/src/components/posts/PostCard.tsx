@@ -110,19 +110,27 @@ export function PostCard({
               <div className="flex items-center gap-1.5 flex-wrap">
                 {post.isAnonymous || !post.author.username ? (
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    Anonymous NITHian
+                    Anonymous NITian
                     <Ghost className="w-3.5 h-3.5 text-violet-400" />
                   </span>
                 ) : (
                   <Link
                     to={`/profile/${post.author.username}`}
-                    className="text-sm font-semibold hover:text-brand-500 transition-colors truncate"
+                    className="text-sm font-semibold hover:text-sky-600 dark:hover:text-sky-400 transition-colors truncate"
                   >
                     {post.author.displayName}
                   </Link>
                 )}
                 {!post.isAnonymous && post.author.isVerified && (
                   <VerifiedBadge role={post.author.role} />
+                )}
+                {!post.isAnonymous && post.author.instituteCode && (
+                  <span
+                    className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20"
+                    title={post.author.instituteName || post.author.instituteCode}
+                  >
+                    {post.author.instituteCode}
+                  </span>
                 )}
                 {!post.isAnonymous && post.author.username && (
                   <span className="text-xs text-slate-400">@{post.author.username}</span>

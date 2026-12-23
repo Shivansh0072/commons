@@ -5,10 +5,10 @@ import { User } from '../models/User.js';
 import {
   generateOtp,
   hashToken,
-  isAllowedInstitutionalEmail,
   sendPasswordResetOtpEmail,
   sendVerificationOtpEmail,
 } from '../utils/email.js';
+import { resolveNitFromEmail } from '../utils/nitDirectory.js';
 import { clearAuthCookie, setAuthCookie, signToken } from '../utils/jwt.js';
 import { serializePrivateUser } from '../utils/privacy.js';
 
@@ -20,9 +20,10 @@ export const register = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const normalizedEmail = email.trim().toLowerCase();
 
-  if (!isAllowedInstitutionalEmail(normalizedEmail)) {
+  const institute = resolveNitFromEmail(normalizedEmail);
+  if (!institute) {
     throw new AppError(
-      `Registration is restricted to verified @${env.ALLOWED_EMAIL_DOMAIN} email addresses.`,
+      'Registration is restricted to verified official student email addresses from the 31 NITs in India.',
       400,
       'INVALID_DOMAIN'
     );
@@ -48,6 +49,8 @@ export const register = asyncHandler(async (req, res) => {
   let user;
   if (existing && !existing.isEmailVerified) {
     existing.passwordHash = passwordHash;
+    existing.instituteCode = institute.code;
+    existing.instituteName = institute.name;
     existing.verificationOtpHash = otpHash;
     existing.verificationOtpExpires = otpExpires;
     user = await existing.save();
@@ -55,22 +58,25 @@ export const register = asyncHandler(async (req, res) => {
     user = await User.create({
       email: normalizedEmail,
       passwordHash,
+      instituteCode: institute.code,
+      instituteName: institute.name,
       isEmailVerified: false,
       verificationOtpHash: otpHash,
       verificationOtpExpires: otpExpires,
     });
   }
 
-  const emailResult = await sendVerificationOtpEmail(normalizedEmail, otp);
+  const emailResult = await sendVerificationOtpEmail(normalizedEmail, otp, institute.name);
 
   res.status(201).json({
     success: true,
     message:
       emailResult.mode === 'console'
         ? 'Account created! Check your server console for the 6-digit dev verification code.'
-        : 'Verification code sent to your institutional email.',
+        : `Verification code sent to your ${institute.name} email.`,
     email: user.email,
-    // Expose OTP ONLY in local non-production dev mode when SMTP is not configured
+    instituteCode: institute.code,
+    instituteName: institute.name,
     ...(env.isDev && emailResult.mode === 'console' ? { devOtpPreview: otp } : {}),
   });
 });
@@ -180,7 +186,7 @@ export const login = asyncHandler(async (req, res) => {
 
   if (!user.isEmailVerified) {
     throw new AppError(
-      'Please verify your @nith.ac.in email address before logging in.',
+      'Please verify your NIT institutional email address before logging in.',
       403,
       'EMAIL_NOT_VERIFIED',
       { email: user.email }

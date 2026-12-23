@@ -10,6 +10,7 @@ const privacySettingsSchema = new mongoose.Schema(
     showActivity: { type: Boolean, default: true },
     showPronouns: { type: Boolean, default: true },
     showDepartment: { type: Boolean, default: true },
+    showInstitute: { type: Boolean, default: true },
     showReadReceipts: { type: Boolean, default: true },
   },
   { _id: false }
@@ -40,6 +41,19 @@ const userSchema = new mongoose.Schema(
     resetOtpExpires: { type: Date, select: false, default: null },
     failedLoginAttempts: { type: Number, default: 0, select: false },
     lockUntil: { type: Date, default: null, select: false },
+
+    // Verified NIT institute metadata (immutable, auto-derived from official email domain)
+    instituteCode: {
+      type: String,
+      uppercase: true,
+      trim: true,
+      default: 'NITH',
+    },
+    instituteName: {
+      type: String,
+      trim: true,
+      default: 'NIT Hamirpur',
+    },
 
     // Public pseudonymous identity
     username: {
@@ -136,5 +150,6 @@ userSchema.index({ usernameLower: 1 }, { unique: true, sparse: true });
 userSchema.index({ 'privacySettings.searchable': 1, accountStatus: 1 });
 userSchema.index({ interests: 1 });
 userSchema.index({ role: 1 });
+userSchema.index({ instituteCode: 1 });
 
 export const User = mongoose.model('User', userSchema);

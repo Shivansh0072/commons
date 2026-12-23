@@ -7,6 +7,7 @@ export interface PrivacySettings {
   showActivity: boolean;
   showPronouns: boolean;
   showDepartment: boolean;
+  showInstitute: boolean;
   showReadReceipts: boolean;
 }
 
@@ -23,6 +24,8 @@ export interface PrivateUser {
   pronouns: string;
   interests: string[];
   role: 'student' | 'moderator' | 'admin';
+  instituteCode?: string | null;
+  instituteName?: string;
   accountStatus: 'active' | 'warned' | 'suspended';
   suspensionReason?: string;
   suspendedUntil?: string | null;
@@ -43,6 +46,8 @@ export interface PublicUser {
   department: string;
   academicYear: string;
   pronouns: string;
+  instituteCode?: string;
+  instituteName?: string;
   interests: string[];
   isVerified: boolean;
   role: 'student' | 'moderator' | 'admin';
@@ -67,6 +72,9 @@ export interface Community {
   description: string;
   icon: string;
   color: string;
+  scope?: 'common' | 'campus';
+  allowedInstituteCode?: string | null;
+  canAccess?: boolean;
   postsCount: number;
 }
 
@@ -77,6 +85,8 @@ export interface PostAuthor {
   displayName: string;
   avatar: string;
   isVerified: boolean;
+  instituteCode?: string;
+  instituteName?: string;
   role?: string;
 }
 
@@ -90,6 +100,8 @@ export interface Post {
     slug?: string;
     icon?: string;
     color?: string;
+    scope?: 'common' | 'campus';
+    allowedInstituteCode?: string | null;
   };
   isAnonymous: boolean;
   author: PostAuthor;

@@ -75,7 +75,7 @@ export function OnboardingPage() {
         profileCompleted: true,
       });
       setUser(data.user);
-      toast({ title: 'Welcome to NITH Commons!', variant: 'success' });
+      toast({ title: 'Welcome to NIT Commons!', variant: 'success' });
       navigate('/home', { replace: true });
     } catch (err) {
       toast({ title: 'Setup failed', description: extractErrorMessage(err), variant: 'error' });
@@ -224,7 +224,7 @@ export function OnboardingPage() {
           </div>
 
           <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
-            {submitting ? 'Saving profile...' : 'Enter NITH Commons'}
+            {submitting ? 'Saving profile...' : 'Enter NIT Commons'}
           </button>
         </form>
       </div>

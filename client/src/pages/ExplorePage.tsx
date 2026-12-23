@@ -68,7 +68,7 @@ export function ExplorePage() {
     <AppLayout>
       <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Explore NITH Commons</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Explore NIT Commons</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             Discover students by username or interests — never by real name or roll number.
           </p>
@@ -126,8 +126,13 @@ export function ExplorePage() {
                   <Link to={`/profile/${u.username}`} className="flex items-start gap-3">
                     <Avatar name={u.displayName} src={u.avatar} size="md" />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-sm flex items-center gap-1 truncate">
+                      <p className="font-semibold text-sm flex items-center gap-1 flex-wrap truncate">
                         {u.displayName} <VerifiedBadge role={u.role} />
+                        {u.instituteCode && (
+                          <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                            {u.instituteCode}
+                          </span>
+                        )}
                       </p>
                       <p className="text-xs text-slate-400">@{u.username}</p>
                       {u.bio && (

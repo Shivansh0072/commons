@@ -47,7 +47,7 @@ export function LoginPage() {
           </Link>
           <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Log in with your @nith.ac.in email or username
+            Log in with your verified NIT email or username
           </p>
         </div>
 

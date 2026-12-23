@@ -153,7 +153,7 @@ export function HomePage() {
                     <p className="text-[11px] text-slate-400 truncate">
                       {s.sharedInterests?.length
                         ? `Shares ${s.sharedInterests.slice(0, 2).join(', ')}`
-                        : s.department || 'NITH student'}
+                        : s.instituteName || s.department || 'Verified NIT student'}
                     </p>
                   </div>
                 </Link>

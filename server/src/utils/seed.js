@@ -7,6 +7,7 @@ import { Friendship, normalizePair } from '../models/Friendship.js';
 import { Post } from '../models/Post.js';
 import { User } from '../models/User.js';
 import { DEFAULT_COMMUNITIES } from './constants.js';
+import { buildCampusCommunities } from './nitDirectory.js';
 
 /**
  * Idempotent seed script for local development and testing.
@@ -17,9 +18,9 @@ import { DEFAULT_COMMUNITIES } from './constants.js';
 async function seed() {
   await connectDB();
 
-  console.log('[Seed] Ensuring default communities...');
+  console.log('[Seed] Ensuring common pools & 31 exclusive NIT campus rooms...');
   const communityMap = new Map();
-  for (const data of DEFAULT_COMMUNITIES) {
+  for (const data of [...DEFAULT_COMMUNITIES, ...buildCampusCommunities()]) {
     const doc = await Community.findOneAndUpdate(
       { slug: data.slug },
       { $setOnInsert: data },
@@ -40,11 +41,13 @@ async function seed() {
       email: 'admin.demo@nith.ac.in',
       username: 'commons_admin',
       displayName: 'Campus Admin',
-      bio: 'Keeping NITH Commons safe, respectful, and welcoming.',
+      bio: 'Keeping NIT Commons safe, respectful, and welcoming.',
       department: 'Computer Science and Engineering',
       academicYear: 'Fourth Year',
       pronouns: 'They/Them',
       interests: ['Systems', 'Security', 'Community'],
+      instituteCode: 'NITH',
+      instituteName: 'NIT Hamirpur',
       role: 'admin',
     },
     {

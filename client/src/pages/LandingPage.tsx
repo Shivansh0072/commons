@@ -33,7 +33,7 @@ export function LandingPage() {
           <Link to="/" className="flex items-center gap-2.5">
             <BrandLogo size="sm" />
             <span className="font-display font-semibold text-base tracking-tight">
-              NITH Commons
+              NIT Commons
             </span>
           </Link>
           <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export function LandingPage() {
             <FadeUp delay={0.04}>
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/80 dark:bg-white/[0.06] border border-[#E7E5DF] dark:border-white/[0.1] text-xs font-medium text-slate-600 dark:text-slate-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Verified students only · <span className="font-mono">@nith.ac.in</span>
+                Verified students across all <span className="font-semibold">31 NITs in India</span>
               </div>
             </FadeUp>
 
@@ -78,8 +78,8 @@ export function LandingPage() {
 
             <FadeUp delay={0.16}>
               <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg">
-                Verify once with your institutional email, pick a pseudonymous handle,
-                discuss freely, organize friends privately, and chat in real time.
+                Verify once with your NIT email to unlock your exclusive campus room
+                and connect in pan-India pools for fests, sports, placements, and real-time chat.
               </p>
             </FadeUp>
 
@@ -119,8 +119,8 @@ export function LandingPage() {
             {
               icon: Ghost,
               tint: 'bg-stone-500/[0.1] text-stone-700 dark:text-stone-300 border-stone-500/15',
-              title: 'Anonymous Posts',
-              desc: 'Share honest thoughts on campus life, academics, and placements.',
+              title: 'Campus Rooms & Pools',
+              desc: 'Private room exclusively for your NIT plus open pools for fests & placements.',
             },
             {
               icon: Users,
