@@ -56,12 +56,13 @@ Across India's **31 National Institutes of Technology**, students face the same 
 - **Exclusive Campus Rooms**: Each NIT gets a private campus room (e.g. **NIT Hamirpur Room** only for verified `@nith.ac.in` students) strictly enforced on the backend (`403 CAMPUS_ONLY`).
 - **Inter-NIT Common Pools**: Open pools where verified students from all 31 NITs connect — *Inter-NIT Fests*, *Inter-NIT Sports*, *Placements*, *Internships*, *Technology & Hackathons*, *Academics*, *Confessions*, *Travel & Meetups*, and more.
 - **Optional NIT Institute Badge**: Students choose in **Settings → Privacy** whether to display their verified NIT badge on their public profile and public posts (always hidden on anonymous posts!).
+- **Branded No-Reply OTP Emails**: Google/Netflix-style responsive HTML templates with 6 individual OTP digit boxes, instant code subject line, security advisory, and automated `no-reply` / `Auto-Submitted` headers ([email.js](./server/src/utils/email.js)).
 - **Strong Authentication**: `Argon2id` password hashing, 6-digit OTP email verification, password reset flow, login lockout after repeated failures, `HttpOnly` cookie sessions with `Bearer` token fallback.
 - **Privacy Firewall**: Dedicated serializers ([privacy.js](./server/src/utils/privacy.js)) strip `email`, `passwordHash`, and anonymous `authorId` from every public API response.
 - **Abuse Protection**: `Helmet` security headers, custom NoSQL injection sanitizer, `Zod` input validation, and campus-NAT-friendly rate limiting.
 
 ### Social & Community Experience
-- **Multi-Mode Feeds**: *Latest*, *Trending*, *Popular*, and *Friends* feeds with sorting and 12 default campus communities.
+- **Multi-Mode Feeds**: *Latest*, *Trending*, *Popular*, and *Friends* feeds with sorting, 12 inter-NIT common pools, and 31 exclusive campus rooms.
 - **Anonymous Posting & Comments**: Toggle anonymity per post or reply while maintaining internal accountability for moderation and ownership.
 - **Vote Integrity**: Unique composite database index guarantees one vote per user per post/comment.
 - **Nested Discussions**: Threaded replies (up to depth 4), save/bookmark posts, shareable internal links.
@@ -79,7 +80,7 @@ Across India's **31 National Institutes of Technology**, students face the same 
 - **Admin Panel**: Platform metrics, user role management, and dynamic community creation.
 
 ### Modern Responsive UI
-- Dark-first design with light mode toggle, subtle glassmorphism, crisp `DM Sans` typography, skeleton loaders, toast notifications, 3-column desktop layout, mobile drawer, and bottom navigation bar.
+- **Modern Responsive UI**: Light & dark calm iOS aesthetic with translucent tinted icons, distinct frosted gradient navbar, subtle animated dot-matrix & contour motion background, 3-column desktop layout, mobile drawer, and floating pill tab bar.
 
 ---
 
@@ -139,12 +140,12 @@ commons/
 │   │   ├── config/          # Env validation (Zod) & pooled DB connection
 │   │   ├── controllers/     # Business logic per feature domain
 │   │   ├── middleware/      # Auth, RBAC, rate limits, sanitizer, error handler
-│   │   ├── models/          # 13 Mongoose schemas with compound indexes
+│   │   ├── models/          # 15 Mongoose schemas (incl. RoomInvite & RoomKickVote)
 │   │   ├── routes/          # Versioned REST API (/api/v1)
 │   │   ├── sockets/         # Authenticated Socket.IO event handlers
 │   │   ├── utils/           # JWT, email OTP, privacy firewall, seed script
 │   │   └── validators/      # Zod request schemas
-│   └── tests/               # Unit tests (domain check, JWT, privacy, pairs)
+│   └── tests/               # 7 unit tests (31 NITs, JWT, privacy, room bans)
 ├── docs/
 │   ├── LEARNING_GUIDE.md        # Beginner-friendly deep dive (why & how)
 │   └── DEPLOYMENT_AND_GITHUB.md # Step-by-step Atlas + Render + Vercel guide
@@ -215,9 +216,10 @@ Base URL: `/api/v1` (Health check: `GET /api/health`)
 
 | Group | Key Endpoints |
 |---|---|
-| **Auth** | `POST /auth/register` • `POST /auth/verify-email` • `POST /auth/login` • `POST /auth/logout` • `POST /auth/forgot-password` • `POST /auth/reset-password` • `GET /auth/me` |
+| **Institutes** | `GET /institutes` *(list of all 31 supported NITs & official domains)* |
+| **Auth** | `POST /auth/register` • `POST /auth/verify-email` • `POST /auth/resend-otp` • `POST /auth/login` • `POST /auth/logout` • `POST /auth/forgot-password` • `POST /auth/reset-password` • `GET /auth/me` |
 | **Users** | `GET /users/check-username` • `GET /users/search` • `GET /users/suggestions` • `GET /users/:username` • `PATCH /users/me` • `PATCH /users/me/privacy` • `POST/DELETE /users/:id/block` |
-| **Communities** | `GET /communities` • `GET /communities/:slug` • `POST /communities` *(admin)* |
+| **Rooms & Pools** | `GET /communities` • `GET /communities/:slug` • `POST /communities/personal` • `GET /communities/invites` • `POST /communities/invites/:id/accept\|reject` • `POST /communities/:slug/invite` • `POST /communities/:slug/vote-remove` • `DELETE /communities/:slug/membership` • `POST /communities` *(admin)* |
 | **Posts & Votes** | `GET /posts` • `GET /posts/trending` • `POST /posts` • `GET/PATCH/DELETE /posts/:id` • `POST /posts/:id/vote` • `POST /posts/:id/save` |
 | **Comments** | `GET/POST /posts/:id/comments` • `PATCH/DELETE /comments/:id` • `POST /comments/:id/vote` |
 | **Friends** | `GET /friends` • `DELETE /friends/:id` • `PATCH /friends/:id/label` • `POST /friends/requests` • `GET /friends/requests/incoming` • `POST /friends/requests/:id/accept\|reject` |
@@ -246,8 +248,11 @@ Full step-by-step instructions are in [docs/DEPLOYMENT_AND_GITHUB.md](./docs/DEP
 
 ## Roadmap
 
+- [x] Exclusive campus rooms for all 31 NITs with cross-NIT guest invites
+- [x] Personal friend rooms (5–6+ friends across any NIT)
+- [x] Community 20% vote-to-remove + 3-day room ban
 - [ ] Image attachments with cloud object storage & moderation scanning
-- [ ] Group chats & topic chat rooms
+- [ ] Group real-time chats
 - [ ] Anonymous campus polls
 - [ ] Campus events calendar
 - [ ] Progressive Web App (PWA) install support
@@ -272,5 +277,5 @@ New to full-stack development? Start with [docs/LEARNING_GUIDE.md](./docs/LEARNI
 ---
 
 <div align="center">
-Built by students, for students • <strong>NITH Commons</strong>
+Built by students, for NITians across India • <strong>NIT Commons</strong>
 </div>
