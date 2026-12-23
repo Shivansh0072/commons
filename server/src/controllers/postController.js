@@ -6,6 +6,7 @@ import { User } from '../models/User.js';
 import { Vote } from '../models/Vote.js';
 import { serializePost } from '../utils/privacy.js';
 import { parsePagination } from '../utils/relations.js';
+import { canAccessCommunity } from '../utils/roomAccess.js';
 
 async function hydratePosts(posts, currentUser) {
   if (!posts.length) return [];
@@ -53,22 +54,25 @@ export const getFeed = asyncHandler(async (req, res) => {
         pagination: { page, limit, total: 0, hasMore: false },
       });
     }
-    // Strictly block students from viewing another NIT's private campus room!
-    if (community.scope === 'campus' && community.allowedInstituteCode !== myInstituteCode) {
+    // Strictly block unauthorized access to private campus rooms or personal friend rooms!
+    if (!canAccessCommunity(community, req.user)) {
       throw new AppError(
-        `This private room is exclusively for verified ${community.allowedInstituteCode} students.`,
+        community.scope === 'personal'
+          ? 'This personal room is invite-only.'
+          : `This private room is exclusively for verified ${community.allowedInstituteCode} students (or invited guests).`,
         403,
         'CAMPUS_ONLY'
       );
     }
     filter.categoryId = community._id;
   } else {
-    // Global feed shows ALL common inter-NIT pools + ONLY the student's own campus room
+    // Global feed shows common pools + student's own NIT room + guest/personal rooms they joined
     const allowedCommunities = await Community.find({
       isActive: true,
       $or: [
-        { scope: { $ne: 'campus' } },
+        { scope: { $nin: ['campus', 'personal'] } },
         ...(myInstituteCode ? [{ allowedInstituteCode: myInstituteCode }] : []),
+        ...(req.user?._id ? [{ ownerId: req.user._id }, { members: req.user._id }] : []),
       ],
     })
       .select('_id')
@@ -138,10 +142,12 @@ export const createPost = asyncHandler(async (req, res) => {
     throw new AppError('Selected community does not exist.', 404, 'COMMUNITY_NOT_FOUND');
   }
 
-  // Strictly block posting into another NIT's private room
-  if (community.scope === 'campus' && community.allowedInstituteCode !== req.user.instituteCode) {
+  // Strictly block posting into unauthorized campus rooms or personal rooms
+  if (!canAccessCommunity(community, req.user)) {
     throw new AppError(
-      `Only verified ${community.allowedInstituteCode} students can post in ${community.name}.`,
+      community.scope === 'personal'
+        ? 'Only invited members can post in this personal room.'
+        : `Only verified ${community.allowedInstituteCode} students or invited guests can post in ${community.name}.`,
       403,
       'CAMPUS_ONLY'
     );
@@ -178,15 +184,11 @@ export const getPostById = asyncHandler(async (req, res) => {
     throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
   }
 
-  if (
-    post.categoryId?.scope === 'campus' &&
-    post.categoryId.allowedInstituteCode !== req.user?.instituteCode
-  ) {
-    throw new AppError(
-      `This discussion is private to verified ${post.categoryId.allowedInstituteCode} students.`,
-      403,
-      'CAMPUS_ONLY'
-    );
+  if (post.categoryId?.scope === 'campus' || post.categoryId?.scope === 'personal') {
+    const fullComm = await Community.findById(post.categoryId._id).lean();
+    if (!canAccessCommunity(fullComm, req.user)) {
+      throw new AppError('This discussion belongs to a private room.', 403, 'CAMPUS_ONLY');
+    }
   }
 
   const [serialized] = await hydratePosts([post], req.user);
@@ -307,8 +309,9 @@ export const getTrendingTopics = asyncHandler(async (req, res) => {
   const visibleCommunities = await Community.find({
     isActive: true,
     $or: [
-      { scope: { $ne: 'campus' } },
+      { scope: { $nin: ['campus', 'personal'] } },
       ...(myInstituteCode ? [{ allowedInstituteCode: myInstituteCode }] : []),
+      ...(req.user?._id ? [{ ownerId: req.user._id }, { members: req.user._id }] : []),
     ],
   })
     .select('_id')

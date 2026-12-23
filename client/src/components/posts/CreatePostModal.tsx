@@ -113,18 +113,29 @@ export function CreatePostForm({
           className="input-field"
           required
         >
-          <optgroup label="Your Campus Room (Private)" className="bg-slate-900 text-white">
+          {communities.some((c) => c.scope === 'personal') && (
+            <optgroup label="Your Personal Rooms (Private)" className="bg-slate-900 text-white">
+              {communities
+                .filter((c) => c.scope === 'personal')
+                .map((c) => (
+                  <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+                    {c.name}
+                  </option>
+                ))}
+            </optgroup>
+          )}
+          <optgroup label="Campus Rooms (Private / Guest)" className="bg-slate-900 text-white">
             {communities
               .filter((c) => c.scope === 'campus')
               .map((c) => (
                 <option key={c.id} value={c.id} className="bg-slate-900 text-white">
-                  {c.name}
+                  {c.name}{c.isGuest ? ' (Guest)' : ''}
                 </option>
               ))}
           </optgroup>
           <optgroup label="Inter-NIT Common Pools (All 31 NITs)" className="bg-slate-900 text-white">
             {communities
-              .filter((c) => c.scope !== 'campus')
+              .filter((c) => c.scope === 'common' || !c.scope)
               .map((c) => (
                 <option key={c.id} value={c.id} className="bg-slate-900 text-white">
                   {c.name}

@@ -12,6 +12,7 @@ const notificationSchema = new mongoose.Schema(
       enum: [
         'friend_request',
         'friend_accepted',
+        'room_invite',
         'new_message',
         'comment_reply',
         'post_comment',
@@ -33,7 +34,7 @@ const notificationSchema = new mongoose.Schema(
     },
     referenceType: {
       type: String,
-      enum: ['post', 'comment', 'user', 'conversation', 'friend_request', 'system'],
+      enum: ['post', 'comment', 'user', 'conversation', 'friend_request', 'room_invite', 'community', 'system'],
       default: 'system',
     },
     referenceId: {

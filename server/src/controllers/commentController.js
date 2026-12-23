@@ -5,18 +5,16 @@ import { Vote } from '../models/Vote.js';
 import { MAX_COMMENT_DEPTH } from '../utils/constants.js';
 import { serializeComment } from '../utils/privacy.js';
 import { createNotification } from '../utils/relations.js';
+import { canAccessCommunity } from '../utils/roomAccess.js';
 
 export const getCommentsByPost = asyncHandler(async (req, res) => {
   const postId = req.params.id;
   const post = await Post.findOne({ _id: postId, status: 'active' })
-    .populate('categoryId', 'scope allowedInstituteCode')
+    .populate('categoryId', 'scope allowedInstituteCode ownerId members')
     .lean();
   if (!post) throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
-  if (
-    post.categoryId?.scope === 'campus' &&
-    post.categoryId.allowedInstituteCode !== req.user.instituteCode
-  ) {
-    throw new AppError('Private campus room access required.', 403, 'CAMPUS_ONLY');
+  if (!canAccessCommunity(post.categoryId, req.user)) {
+    throw new AppError('Private room access required.', 403, 'CAMPUS_ONLY');
   }
 
   const rawComments = await Comment.find({ postId })
@@ -62,14 +60,11 @@ export const createComment = asyncHandler(async (req, res) => {
 
   const post = await Post.findOne({ _id: postId, status: 'active' }).populate(
     'categoryId',
-    'scope allowedInstituteCode'
+    'scope allowedInstituteCode ownerId members'
   );
   if (!post) throw new AppError('Post not found.', 404, 'POST_NOT_FOUND');
-  if (
-    post.categoryId?.scope === 'campus' &&
-    post.categoryId.allowedInstituteCode !== req.user.instituteCode
-  ) {
-    throw new AppError('Only students of this NIT can comment in this private room.', 403, 'CAMPUS_ONLY');
+  if (!canAccessCommunity(post.categoryId, req.user)) {
+    throw new AppError('Private room access required to comment.', 403, 'CAMPUS_ONLY');
   }
 
   let depth = 0;

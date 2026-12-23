@@ -57,7 +57,7 @@ export function AppLayout({
   const navItems: NavItem[] = [
     { to: '/home', label: 'Home', icon: Home, tint: 'bg-sky-500/[0.11] text-sky-600 dark:text-sky-400' },
     { to: '/explore', label: 'Explore', icon: Compass, tint: 'bg-teal-500/[0.11] text-teal-600 dark:text-teal-400' },
-    { to: '/communities', label: 'Rooms & Pools', icon: Hash, tint: 'bg-slate-500/[0.11] text-slate-600 dark:text-slate-300' },
+    { to: '/communities', label: 'Rooms', icon: Hash, tint: 'bg-slate-500/[0.11] text-slate-600 dark:text-slate-300' },
     { to: '/friends', label: 'Friends', icon: Users, tint: 'bg-emerald-500/[0.11] text-emerald-600 dark:text-emerald-400' },
     { to: '/messages', label: 'Messages', icon: MessageCircle, tint: 'bg-blue-500/[0.11] text-blue-600 dark:text-blue-400' },
     {

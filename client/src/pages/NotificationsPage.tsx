@@ -42,6 +42,7 @@ export function NotificationsPage() {
   const getTargetLink = (n: NotificationItem) => {
     if (n.referenceType === 'post' && n.referenceId) return `/post/${n.referenceId}`;
     if (n.referenceType === 'friend_request') return '/friends';
+    if (n.referenceType === 'room_invite') return '/communities';
     if (n.referenceType === 'user' && n.sender?.username) return `/profile/${n.sender.username}`;
     return '/home';
   };

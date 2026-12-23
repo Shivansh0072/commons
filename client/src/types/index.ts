@@ -65,6 +65,14 @@ export interface PublicUser {
   createdAt: string;
 }
 
+export interface CommunityMember {
+  id: string;
+  username: string;
+  displayName: string;
+  avatar: string;
+  instituteCode?: string;
+}
+
 export interface Community {
   id: string;
   name: string;
@@ -72,10 +80,37 @@ export interface Community {
   description: string;
   icon: string;
   color: string;
-  scope?: 'common' | 'campus';
+  scope?: 'common' | 'campus' | 'personal';
   allowedInstituteCode?: string | null;
   canAccess?: boolean;
+  canInvite?: boolean;
+  isOwner?: boolean;
+  isGuest?: boolean;
+  membersCount?: number;
+  maxMembers?: number;
+  members?: CommunityMember[];
   postsCount: number;
+}
+
+export interface RoomInviteItem {
+  id: string;
+  room: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    color: string;
+    scope: 'campus' | 'personal';
+    allowedInstituteCode?: string | null;
+  };
+  inviter: {
+    id: string;
+    username: string;
+    displayName: string;
+    avatar: string;
+    instituteCode?: string;
+  };
+  createdAt: string;
 }
 
 export interface PostAuthor {
@@ -100,7 +135,7 @@ export interface Post {
     slug?: string;
     icon?: string;
     color?: string;
-    scope?: 'common' | 'campus';
+    scope?: 'common' | 'campus' | 'personal';
     allowedInstituteCode?: string | null;
   };
   isAnonymous: boolean;
@@ -168,6 +203,7 @@ export interface NotificationItem {
   type:
     | 'friend_request'
     | 'friend_accepted'
+    | 'room_invite'
     | 'new_message'
     | 'comment_reply'
     | 'post_comment'

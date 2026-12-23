@@ -8,10 +8,12 @@ const communitySchema = new mongoose.Schema(
     icon: { type: String, default: 'Hash' },
     color: { type: String, default: '#6366f1' },
     postsCount: { type: Number, default: 0 },
-    // 'common' = open to all verified NITs; 'campus' = exclusive to allowedInstituteCode
+    // 'common' = open to all 31 NITs
+    // 'campus' = exclusive to allowedInstituteCode + invited guest `members`
+    // 'personal' = private friend room visible only to `ownerId` + `members`
     scope: {
       type: String,
-      enum: ['common', 'campus'],
+      enum: ['common', 'campus', 'personal'],
       default: 'common',
     },
     allowedInstituteCode: {
@@ -20,6 +22,20 @@ const communitySchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    // Invited guest members (for 'campus' guest access) or squad members (for 'personal' rooms)
+    members: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+    },
+    maxMembers: {
+      type: Number,
+      default: 25,
+    },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
@@ -27,5 +43,7 @@ const communitySchema = new mongoose.Schema(
 
 communitySchema.index({ isActive: 1, scope: 1, postsCount: -1 });
 communitySchema.index({ allowedInstituteCode: 1 });
+communitySchema.index({ members: 1 });
+communitySchema.index({ ownerId: 1 });
 
 export const Community = mongoose.model('Community', communitySchema);

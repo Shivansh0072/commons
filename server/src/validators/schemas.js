@@ -184,3 +184,19 @@ export const createCommunitySchema = z.object({
     .optional()
     .default('#6366f1'),
 });
+
+export const createPersonalRoomSchema = z.object({
+  name: z.string().trim().min(2, 'Room name must be at least 2 characters').max(40),
+  description: z.string().trim().max(200).optional().default(''),
+  color: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional()
+    .default('#0ea5e9'),
+  inviteUserIds: z.array(z.string().trim().min(1)).max(20).optional().default([]),
+});
+
+export const inviteToRoomSchema = z.object({
+  inviteeId: z.string().trim().min(1, 'Select a student to invite'),
+});

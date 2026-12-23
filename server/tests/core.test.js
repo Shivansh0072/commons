@@ -5,6 +5,7 @@ import { isAllowedInstitutionalEmail } from '../src/utils/email.js';
 import { signToken, verifyToken } from '../src/utils/jwt.js';
 import { NIT_INSTITUTES, resolveNitFromEmail } from '../src/utils/nitDirectory.js';
 import { serializePost, serializePublicUser } from '../src/utils/privacy.js';
+import { canAccessCommunity, canInviteToCommunity } from '../src/utils/roomAccess.js';
 
 test('NIT domain validation accepts all 31 official NITs and rejects spoofs', () => {
   assert.equal(NIT_INSTITUTES.length, 31);
@@ -113,4 +114,33 @@ test('Anonymous post serializer hides author identity and NIT from public respon
 test('Friendship normalizePair guarantees canonical order', () => {
   assert.deepEqual(normalizePair('zzz', 'aaa'), ['aaa', 'zzz']);
   assert.deepEqual(normalizePair('aaa', 'zzz'), ['aaa', 'zzz']);
+});
+
+test('Room access control enforces campus guest invites and personal room privacy', () => {
+  const nithUser = { _id: 'u1', instituteCode: 'NITH' };
+  const nittGuest = { _id: 'u2', instituteCode: 'NITT' };
+  const outsider = { _id: 'u3', instituteCode: 'NITK' };
+
+  const campusRoom = {
+    scope: 'campus',
+    allowedInstituteCode: 'NITH',
+    members: ['u2'], // u2 is an invited guest from NIT Trichy
+  };
+  assert.equal(canAccessCommunity(campusRoom, nithUser), true);
+  assert.equal(canAccessCommunity(campusRoom, nittGuest), true);
+  assert.equal(canAccessCommunity(campusRoom, outsider), false);
+  // Only native NITH student can invite more guests to NITH Room
+  assert.equal(canInviteToCommunity(campusRoom, nithUser), true);
+  assert.equal(canInviteToCommunity(campusRoom, nittGuest), false);
+
+  const personalRoom = {
+    scope: 'personal',
+    ownerId: 'u1',
+    members: ['u1', 'u2'],
+  };
+  assert.equal(canAccessCommunity(personalRoom, nithUser), true);
+  assert.equal(canAccessCommunity(personalRoom, nittGuest), true);
+  assert.equal(canAccessCommunity(personalRoom, outsider), false);
+  assert.equal(canInviteToCommunity(personalRoom, nittGuest), true);
+  assert.equal(canInviteToCommunity(personalRoom, outsider), false);
 });

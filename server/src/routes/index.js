@@ -59,9 +59,15 @@ router.post('/users/:id/block', requireAuth, requireVerifiedEmail, userCtrl.bloc
 router.delete('/users/:id/block', requireAuth, requireVerifiedEmail, userCtrl.unblockUser);
 router.get('/users/:username', requireAuth, requireVerifiedEmail, userCtrl.getPublicProfileByUsername);
 
-// --- Communities ---
+// --- Communities, Exclusive Campus Rooms & Personal Friend Rooms ---
 router.get('/communities', optionalAuth, communityCtrl.getCommunities);
+router.get('/communities/invites', requireAuth, requireVerifiedEmail, communityCtrl.getMyRoomInvites);
+router.post('/communities/invites/:id/accept', requireAuth, requireVerifiedEmail, communityCtrl.acceptRoomInvite);
+router.post('/communities/invites/:id/reject', requireAuth, requireVerifiedEmail, communityCtrl.rejectRoomInvite);
+router.post('/communities/personal', requireAuth, requireVerifiedEmail, validateBody(schemas.createPersonalRoomSchema), communityCtrl.createPersonalRoom);
 router.get('/communities/:slug', optionalAuth, communityCtrl.getCommunityBySlug);
+router.post('/communities/:slug/invite', requireAuth, requireVerifiedEmail, validateBody(schemas.inviteToRoomSchema), communityCtrl.inviteToRoom);
+router.delete('/communities/:slug/membership', requireAuth, requireVerifiedEmail, communityCtrl.leaveOrDeleteRoom);
 router.post(
   '/communities',
   requireAuth,
